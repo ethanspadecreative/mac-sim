@@ -32,8 +32,7 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:
 /* ── DESKTOP ── */
 #desktop{position:fixed;inset:0;display:none;flex-direction:column}
 #desktop.visible{display:flex}
-.wallpaper{position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 25%,#0f3460 50%,#533483 75%,#e94560 100%);z-index:0}
-.wallpaper::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(83,52,131,0.4),transparent 60%),radial-gradient(ellipse at 70% 60%,rgba(233,69,96,0.3),transparent 60%)}
+/* rain canvas — drawn by JS */
 
 /* ── MENU BAR ── */
 .menubar{position:relative;z-index:100;height:28px;background:rgba(28,28,30,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:0.5px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
@@ -266,7 +265,111 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:
 .notif-title{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:2px}
 .notif-body{font-size:12px;color:var(--t2);line-height:1.4}
 
-/* scrollbar */
+/* ── NEW APPS CSS ── */
+/* Pomodoro */
+.pomo-app{display:flex;flex-direction:column;align-items:center;gap:20px;padding:8px}
+.pomo-ring{position:relative;width:200px;height:200px}
+.pomo-ring svg{transform:rotate(-90deg)}
+.pomo-ring-bg{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:8}
+.pomo-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.pomo-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pomo-time{font-size:44px;font-weight:200;color:var(--t1);font-variant-numeric:tabular-nums}
+.pomo-label{font-size:12px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em}
+.pomo-controls{display:flex;gap:12px}
+.pomo-btn{padding:12px 24px;border-radius:24px;border:none;font-size:14px;font-family:'Inter',sans-serif;cursor:pointer;font-weight:500}
+.pomo-btn.primary{background:var(--red);color:#fff}
+.pomo-btn.secondary{background:var(--surf2);color:var(--t1)}
+.pomo-sessions{display:flex;gap:8px;margin-top:4px}
+.pomo-dot{width:10px;height:10px;border-radius:50%;background:var(--surf3)}
+.pomo-dot.done{background:var(--red)}
+.pomo-modes{display:flex;gap:6px}
+.pomo-mode{padding:6px 14px;border-radius:20px;border:none;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;background:var(--surf2);color:var(--t3)}
+.pomo-mode.active{background:rgba(255,69,58,0.2);color:var(--red)}
+/* Whiteboard */
+.wb-app{display:flex;flex-direction:column;height:100%}
+.wb-toolbar{display:flex;gap:6px;align-items:center;padding:6px 0;flex-wrap:wrap}
+.wb-tool{width:32px;height:32px;border-radius:8px;border:none;background:var(--surf2);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.wb-tool.active{background:var(--blue);color:#fff}
+.wb-colors{display:flex;gap:4px}
+.wb-color{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;-webkit-tap-highlight-color:transparent}
+.wb-color.active{border-color:#fff}
+.wb-canvas{flex:1;border-radius:10px;cursor:crosshair;touch-action:none}
+.wb-size{width:80px;accent-color:var(--blue)}
+/* News */
+.news-app{display:flex;flex-direction:column;gap:10px;height:100%}
+.news-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.news-tab{padding:5px 12px;border-radius:20px;border:none;background:var(--surf2);color:var(--t3);font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.news-tab.active{background:var(--blue);color:#fff}
+.news-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.news-item{background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;cursor:pointer}
+.news-item:hover{background:rgba(255,255,255,0.09)}
+.news-source{font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.news-title{font-size:14px;color:var(--t1);line-height:1.4;font-weight:500}
+.news-time{font-size:11px;color:var(--t3);margin-top:4px}
+/* Spotify */
+.spotify-app{display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px}
+.spotify-art{width:160px;height:160px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);position:relative;overflow:hidden}
+.spotify-art-img{width:100%;height:100%;object-fit:cover}
+.spotify-spinning{animation:spin 8s linear infinite;border-radius:50%}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.spotify-track{font-size:18px;font-weight:600;color:var(--t1);text-align:center}
+.spotify-artist{font-size:14px;color:var(--t3);text-align:center}
+.spotify-progress{width:100%}
+.spotify-bar{height:3px;background:var(--surf3);border-radius:2px;position:relative;cursor:pointer}
+.spotify-fill{height:100%;background:#1db954;border-radius:2px;transition:width 1s linear}
+.spotify-times{display:flex;justify-content:space-between;margin-top:4px}
+.spotify-time{font-size:11px;color:var(--t3)}
+.spotify-controls{display:flex;align-items:center;gap:24px}
+.spotify-btn{background:none;border:none;color:var(--t1);cursor:pointer;font-size:20px;-webkit-tap-highlight-color:transparent}
+.spotify-btn.play-btn{width:52px;height:52px;border-radius:50%;background:#1db954;display:flex;align-items:center;justify-content:center;font-size:22px}
+.spotify-queue{width:100%;border-top:0.5px solid var(--b1);padding-top:12px}
+.spotify-queue-item{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+.spotify-queue-item:hover{opacity:0.7}
+.spotify-queue-thumb{width:36px;height:36px;border-radius:4px;background:linear-gradient(135deg,#1db954,#191414);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.spotify-queue-info{flex:1}
+.spotify-queue-title{font-size:13px;color:var(--t1)}
+.spotify-queue-artist{font-size:11px;color:var(--t3)}
+/* Typing test */
+.typing-app{display:flex;flex-direction:column;gap:16px;height:100%}
+.typing-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.typing-stat{background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center}
+.typing-stat-val{font-size:28px;font-weight:300;color:var(--t1)}
+.typing-stat-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.typing-text{background:rgba(255,255,255,0.05);border-radius:12px;padding:16px;font-size:16px;line-height:1.8;position:relative;min-height:100px}
+.typing-char{transition:color 0.05s}
+.typing-char.correct{color:var(--green)}
+.typing-char.incorrect{color:var(--red);text-decoration:underline}
+.typing-char.current{background:rgba(10,132,255,0.3);border-radius:2px}
+.typing-char.pending{color:var(--t3)}
+.typing-input{background:var(--surf2);border:none;border-radius:10px;padding:12px 14px;color:var(--t1);font-size:15px;font-family:'Inter',sans-serif;outline:none;width:100%}
+.typing-input:focus{border:1px solid var(--blue)}
+/* Soundboard */
+.sound-app{display:flex;flex-direction:column;gap:14px}
+.sound-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sound-btn{padding:16px 8px;border-radius:14px;border:none;cursor:pointer;font-size:24px;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent;transition:transform 0.1s,opacity 0.1s;font-family:'Inter',sans-serif}
+.sound-btn:active{transform:scale(0.93);opacity:0.8}
+.sound-btn-label{font-size:11px;font-weight:500}
+/* Budget */
+.budget-app{display:flex;flex-direction:column;gap:12px;height:100%}
+.budget-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.budget-card{background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;text-align:center}
+.budget-card-val{font-size:22px;font-weight:500;color:var(--t1)}
+.budget-card-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.budget-add{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.budget-add input,.budget-add select{background:var(--surf2);border:none;border-radius:8px;padding:8px 10px;color:var(--t1);font-size:13px;font-family:'Inter',sans-serif;outline:none}
+.budget-add button{background:var(--blue);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-size:13px;cursor:pointer}
+.budget-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.budget-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:10px}
+.budget-row-emoji{font-size:18px}
+.budget-row-name{flex:1;font-size:13px;color:var(--t1)}
+.budget-row-cat{font-size:11px;color:var(--t3)}
+.budget-row-amt{font-size:14px;font-weight:500}
+.budget-row-amt.expense{color:var(--red)}
+.budget-row-amt.income{color:var(--green)}
+.budget-del{background:none;border:none;color:var(--t4);cursor:pointer;font-size:16px}
+.budget-bar{height:6px;background:var(--surf2);border-radius:3px;overflow:hidden;margin-top:4px}
+.budget-bar-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
+
 ::-webkit-scrollbar{width:4px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--surf3);border-radius:2px}
@@ -460,7 +563,8 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:
 
 <!-- DESKTOP -->
 <div id="desktop">
-  <div class="wallpaper"></div>
+  <!-- RAIN WALLPAPER -->
+  <canvas id="rain-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0"></canvas>
 
   <!-- MENU BAR -->
   <div class="menubar">
@@ -775,6 +879,82 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:
       <div class="win-body"><div class="forecast-app" id="forecast-content"></div></div>
     </div>
 
+    <!-- POMODORO -->
+    <div class="win" id="win-pomodoro" style="width:320px;height:460px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-pomodoro')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('pomodoro')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Focus Timer</div>
+      </div>
+      <div class="win-body"><div class="pomo-app" id="pomo-content"></div></div>
+    </div>
+
+    <!-- WHITEBOARD -->
+    <div class="win" id="win-whiteboard" style="width:500px;height:460px;top:70px;left:100px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-whiteboard')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('whiteboard')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Whiteboard</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column">
+        <div class="wb-app" style="flex:1">
+          <div class="wb-toolbar">
+            <button class="wb-tool active" id="wb-pen" onclick="wbSetTool('pen',this)" title="Pen">✏️</button>
+            <button class="wb-tool" id="wb-eraser" onclick="wbSetTool('eraser',this)" title="Eraser">🧹</button>
+            <button class="wb-tool" onclick="wbClear()" title="Clear">🗑</button>
+            <button class="wb-tool" onclick="wbUndo()" title="Undo">↩</button>
+            <button class="wb-tool" onclick="wbDownload()" title="Save">💾</button>
+            <div class="wb-colors" id="wb-colors"></div>
+            <input type="range" class="wb-size" id="wb-size" min="1" max="30" value="3" oninput="wbBrush=parseInt(this.value)"/>
+          </div>
+          <canvas class="wb-canvas" id="wb-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEWS -->
+    <div class="win" id="win-news" style="width:380px;height:480px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-news')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('news')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">News</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column"><div class="news-app" id="news-content" style="flex:1"></div></div>
+    </div>
+
+    <!-- SPOTIFY -->
+    <div class="win" id="win-spotify" style="width:340px;height:540px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-spotify')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('spotify')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title" style="color:#1db954">Spotify</div>
+      </div>
+      <div class="win-body"><div id="spotify-content"></div></div>
+    </div>
+
+    <!-- TYPING TEST -->
+    <div class="win" id="win-typing" style="width:480px;height:440px;top:70px;left:100px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-typing')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('typing')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Typing Speed</div>
+      </div>
+      <div class="win-body"><div class="typing-app" id="typing-content"></div></div>
+    </div>
+
+    <!-- SOUNDBOARD -->
+    <div class="win" id="win-soundboard" style="width:360px;height:400px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-soundboard')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('soundboard')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Soundboard</div>
+      </div>
+      <div class="win-body"><div class="sound-app" id="soundboard-content"></div></div>
+    </div>
+
+    <!-- BUDGET -->
+    <div class="win" id="win-budget" style="width:400px;height:500px;top:70px;left:100px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-budget')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('budget')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Budget</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column"><div class="budget-app" id="budget-content" style="flex:1"></div></div>
+    </div>
+
     <!-- SETTINGS -->
     <div class="win" id="win-settings" style="width:340px;height:400px;top:80px;left:130px">
       <div class="win-titlebar" onmousedown="startDrag(event,'win-settings')">
@@ -877,6 +1057,35 @@ html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:
       </div>
       <div class="dock-item" id="dock-settings" onclick="openApp('settings')">
         <div class="dock-icon" style="background:linear-gradient(135deg,#636366,#8e8e93)">⚙️</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-sep"></div>
+      <div class="dock-item" id="dock-pomodoro" onclick="openApp('pomodoro')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ff453a,#ff9500)">🍅</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-whiteboard" onclick="openApp('whiteboard');initWhiteboard()">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#f5f5f5,#c8c8c8)">🖊</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-news" onclick="openApp('news');loadNews()">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ff9500,#ff6b00)">📰</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-spotify" onclick="openApp('spotify')">
+        <div class="dock-icon" style="background:#191414;border:1px solid #1db954">🎧</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-typing" onclick="openApp('typing');initTyping()">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#5e5ce6,#0a84ff)">⌨️</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-soundboard" onclick="openApp('soundboard')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ff375f,#bf5af2)">🔊</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-budget" onclick="openApp('budget')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#30d158,#25a244)">💰</div>
         <div class="dock-dot"></div>
       </div>
     </div>
@@ -986,6 +1195,12 @@ function initOS(){
   renderStocksApp();
   renderHabitsApp();
   renderAiMessages();
+  renderPomoApp();
+  renderSpotifyApp();
+  renderTypingApp();
+  renderSoundboardApp();
+  renderBudgetApp();
+  initRain();
   initTerminal();
   // Boot notifications
   setTimeout(()=>showNotif('EthanOS','🌅','Good morning, Ethan. Ready to build something?'),1000);
@@ -1003,8 +1218,8 @@ function tick(){
 
 // ── WINDOW MANAGEMENT ───────────────────────────────────────────
 var zTop=10;
-var appMap={terminal:'win-terminal',weather:'win-weather',notes:'win-notes',calendar:'win-calendar',daily:'win-daily',sleep:'win-sleep',mirror:'win-mirror',todos:'win-todos',calculator:'win-calculator',music:'win-music',settings:'win-settings',maps:'win-maps',camera:'win-camera',clock:'win-clock',files:'win-files',contacts:'win-contacts',browser:'win-browser',stocks:'win-stocks',habits:'win-habits',ai:'win-ai',forecast:'win-forecast'};
-var dockMap={terminal:'dock-finder',weather:'dock-weather',notes:'dock-notes',calendar:'dock-calendar',daily:'dock-daily',sleep:'dock-sleep',mirror:'dock-mirror',todos:'dock-todos',calculator:'dock-calculator',music:'dock-music',settings:'dock-settings',maps:'dock-maps',camera:'dock-camera',clock:'dock-clock',files:'dock-files',contacts:'dock-contacts',browser:'dock-browser',stocks:'dock-stocks',habits:'dock-habits',ai:'dock-ai',forecast:'dock-forecast'};
+var appMap={terminal:'win-terminal',weather:'win-weather',notes:'win-notes',calendar:'win-calendar',daily:'win-daily',sleep:'win-sleep',mirror:'win-mirror',todos:'win-todos',calculator:'win-calculator',music:'win-music',settings:'win-settings',maps:'win-maps',camera:'win-camera',clock:'win-clock',files:'win-files',contacts:'win-contacts',browser:'win-browser',stocks:'win-stocks',habits:'win-habits',ai:'win-ai',forecast:'win-forecast',pomodoro:'win-pomodoro',whiteboard:'win-whiteboard',news:'win-news',spotify:'win-spotify',typing:'win-typing',soundboard:'win-soundboard',budget:'win-budget'};
+var dockMap={terminal:'dock-finder',weather:'dock-weather',notes:'dock-notes',calendar:'dock-calendar',daily:'dock-daily',sleep:'dock-sleep',mirror:'dock-mirror',todos:'dock-todos',calculator:'dock-calculator',music:'dock-music',settings:'dock-settings',maps:'dock-maps',camera:'dock-camera',clock:'dock-clock',files:'dock-files',contacts:'dock-contacts',browser:'dock-browser',stocks:'dock-stocks',habits:'dock-habits',ai:'dock-ai',forecast:'dock-forecast',pomodoro:'dock-pomodoro',whiteboard:'dock-whiteboard',news:'dock-news',spotify:'dock-spotify',typing:'dock-typing',soundboard:'dock-soundboard',budget:'dock-budget'};
 
 function openApp(name){
   var win=document.getElementById(appMap[name]);
@@ -1880,7 +2095,176 @@ async function loadForecast(){
   }
 }
 
-// ── INIT NEW APPS ─────────────────────────────────────────────────
+
+// ── RAIN BACKGROUND ──────────────────────────────────────────────
+function initRain(){
+  var canvas=document.getElementById('rain-canvas');if(!canvas)return;
+  var ctx=canvas.getContext('2d');
+  function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  var buildings=[];
+  for(var i=0;i<20;i++){var w=40+Math.random()*90,h=80+Math.random()*240,x=i*(window.innerWidth/20)+(Math.random()-0.5)*30;var wins=[];for(var wy=h-30;wy>20;wy-=22)for(var wx2=6;wx2<w-10;wx2+=16)if(Math.random()>0.3)wins.push({x:wx2,y:wy,on:Math.random()>0.4});buildings.push({x,w,h,windows:wins});}
+  var drops=[];for(var i=0;i<250;i++)drops.push({x:Math.random()*3000,y:Math.random()*1000,speed:7+Math.random()*9,len:8+Math.random()*18,op:0.1+Math.random()*0.4});
+  var ripples=[],frame=0;
+  function draw(){
+    var W=canvas.width,H=canvas.height,gY=H*0.72;
+    ctx.clearRect(0,0,W,H);
+    var sky=ctx.createLinearGradient(0,0,0,H*0.72);sky.addColorStop(0,'#060810');sky.addColorStop(0.5,'#0d1828');sky.addColorStop(1,'#121820');ctx.fillStyle=sky;ctx.fillRect(0,0,W,gY);
+    var road=ctx.createLinearGradient(0,gY,0,H);road.addColorStop(0,'#0a1520');road.addColorStop(1,'#0d1620');ctx.fillStyle=road;ctx.fillRect(0,gY,W,H-gY);
+    ctx.save();ctx.globalAlpha=0.12+0.04*Math.sin(frame*0.008);var rg=ctx.createRadialGradient(W*.5,H*.85,0,W*.5,H*.85,W*.45);rg.addColorStop(0,'#ff8800');rg.addColorStop(1,'transparent');ctx.fillStyle=rg;ctx.fillRect(0,gY,W,H-gY);ctx.restore();
+    var scl=W/1400;
+    buildings.forEach(function(b){
+      var bx=b.x*scl,by=gY-b.h;
+      ctx.fillStyle='#080e18';ctx.fillRect(bx,by,b.w*scl,b.h);
+      ctx.fillStyle='#0a1220';ctx.fillRect(bx+1,by+1,(b.w*scl)-2,b.h);
+      b.windows.forEach(function(win){if(win.on){ctx.fillStyle='rgba(255,235,160,0.75)';ctx.fillRect(bx+win.x*scl*0.5,by+win.y,7,9);ctx.save();ctx.globalAlpha=0.07;ctx.fillStyle='#ffe8a0';ctx.fillRect(bx+win.x*scl*0.5-2,by+win.y-2,11,13);ctx.restore();}});
+      ctx.save();ctx.globalAlpha=0.5+0.5*Math.sin(frame*0.04+b.x);ctx.fillStyle='#ff1111';ctx.beginPath();ctx.arc(bx+b.w*scl/2,by,2,0,Math.PI*2);ctx.fill();ctx.restore();
+    });
+    [.12,.3,.52,.7,.88].forEach(function(p){var lx=W*p,ly=gY-55;ctx.strokeStyle='#3a3a3a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(lx,gY);ctx.lineTo(lx,ly);ctx.stroke();var cone=ctx.createRadialGradient(lx,ly,0,lx,ly,90);cone.addColorStop(0,'rgba(255,195,60,0.28)');cone.addColorStop(1,'transparent');ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx-75,gY);ctx.lineTo(lx+75,gY);ctx.closePath();ctx.fill();ctx.fillStyle='#ffe566';ctx.beginPath();ctx.arc(lx,ly,4,0,Math.PI*2);ctx.fill();});
+    ctx.strokeStyle='rgba(180,220,245,0.3)';ctx.lineWidth=0.7;
+    drops.forEach(function(d){d.y+=d.speed;d.x+=1.8;if(d.y>H){d.y=-20;d.x=Math.random()*W;if(Math.random()>.6)ripples.push({x:d.x,y:gY+Math.random()*(H-gY)*0.8,r:0,alpha:.35});}ctx.globalAlpha=d.op;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+1.8,d.y+d.len);ctx.stroke();});
+    ctx.globalAlpha=1;
+    ripples.forEach(function(r,i){r.r+=0.7;r.alpha-=0.018;if(r.alpha<=0){ripples.splice(i,1);return;}ctx.save();ctx.globalAlpha=r.alpha;ctx.strokeStyle='rgba(180,220,245,0.5)';ctx.lineWidth=0.6;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.28,0,0,Math.PI*2);ctx.stroke();ctx.restore();});
+    if(frame%90===0)buildings.forEach(b=>b.windows.forEach(w=>{if(Math.random()>.96)w.on=!w.on;}));
+    frame++;requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ── POMODORO ──────────────────────────────────────────────────────
+var pomoMode='focus',pomoRunning=false,pomoInterval=null,pomoRemaining=25*60,pomoTotal=25*60,pomoSessions=0;
+var pomoModes={focus:{label:'Focus',time:25*60,color:'var(--red)'},short:{label:'Short Break',time:5*60,color:'var(--green)'},long:{label:'Long Break',time:15*60,color:'var(--blue)'}};
+function renderPomoApp(){
+  var el=document.getElementById('pomo-content');if(!el)return;
+  var m=pomoModes[pomoMode],mins=Math.floor(pomoRemaining/60),secs=pomoRemaining%60;
+  var r=88,circ=2*Math.PI*r,pct=1-(pomoRemaining/m.time);
+  el.innerHTML='<div class="pomo-modes">'+Object.keys(pomoModes).map(k=>'<button class="pomo-mode'+(k===pomoMode?' active':'')+'" onclick="pomoSetMode(\''+k+'\')">'+pomoModes[k].label+'</button>').join('')+'</div>'+
+    '<div class="pomo-ring"><svg width="200" height="200" viewBox="0 0 200 200"><circle class="pomo-ring-bg" cx="100" cy="100" r="'+r+'"/><circle class="pomo-ring-fill" cx="100" cy="100" r="'+r+'" stroke="'+m.color+'" stroke-dasharray="'+circ+'" stroke-dashoffset="'+(circ*(1-pct))+'"/></svg>'+
+    '<div class="pomo-center"><div class="pomo-time">'+pad(mins)+':'+pad(secs)+'</div><div class="pomo-label">'+m.label+'</div></div></div>'+
+    '<div class="pomo-controls"><button class="pomo-btn secondary" onclick="pomoReset()">Reset</button><button class="pomo-btn primary" onclick="pomoToggle()">'+(pomoRunning?'Pause':'Start')+'</button></div>'+
+    '<div class="pomo-sessions">'+Array(4).fill(0).map((_,i)=>'<div class="pomo-dot'+(i<pomoSessions%4?' done':'')+'"></div>').join('')+'</div>'+
+    '<div style="font-size:12px;color:var(--t3);text-align:center">Sessions: <b style="color:var(--t1)">'+pomoSessions+'</b></div>';
+}
+function pomoToggle(){if(pomoRunning){clearInterval(pomoInterval);pomoRunning=false;}else{pomoRunning=true;pomoInterval=setInterval(()=>{pomoRemaining--;if(pomoRemaining<=0){clearInterval(pomoInterval);pomoRunning=false;if(pomoMode==='focus')pomoSessions++;showNotif('Focus Timer','🍅',pomoModes[pomoMode].label+' complete!','');pomoSetMode(pomoMode==='focus'?(pomoSessions%4===0?'long':'short'):'focus');return;}renderPomoApp();},1000);}renderPomoApp();}
+function pomoReset(){clearInterval(pomoInterval);pomoRunning=false;pomoRemaining=pomoModes[pomoMode].time;renderPomoApp();}
+function pomoSetMode(m){clearInterval(pomoInterval);pomoRunning=false;pomoMode=m;pomoRemaining=pomoModes[m].time;renderPomoApp();}
+
+// ── WHITEBOARD ───────────────────────────────────────────────────
+var wbTool='pen',wbDrawing=false,wbColor='#ffffff',wbBrush=3,wbHistory=[],wbCtx=null;
+var wbColors=['#ffffff','#ff453a','#0a84ff','#30d158','#ffd60a','#bf5af2','#ff9500','#5ac8fa'];
+function initWhiteboard(){
+  var canvas=document.getElementById('wb-canvas');if(!canvas)return;
+  setTimeout(()=>{
+    canvas.width=canvas.offsetWidth||460;canvas.height=canvas.offsetHeight||280;
+    wbCtx=canvas.getContext('2d');wbCtx.fillStyle='#1c1c1e';wbCtx.fillRect(0,0,canvas.width,canvas.height);
+    var sw=document.getElementById('wb-colors');if(sw)sw.innerHTML=wbColors.map(c=>'<div class="wb-color'+(c===wbColor?' active':'')+'" style="background:'+c+'" onclick="wbSetColor(\''+c+'\',this)"></div>').join('');
+    canvas.onmousedown=e=>{wbDrawing=true;wbSaveHistory();wbCtx.beginPath();wbCtx.moveTo(e.offsetX,e.offsetY);};
+    canvas.onmousemove=e=>{if(!wbDrawing)return;wbDraw(e.offsetX,e.offsetY);};
+    canvas.onmouseup=canvas.onmouseleave=()=>wbDrawing=false;
+    canvas.ontouchstart=e=>{e.preventDefault();wbDrawing=true;wbSaveHistory();var t=e.touches[0],r=canvas.getBoundingClientRect();wbCtx.beginPath();wbCtx.moveTo(t.clientX-r.left,t.clientY-r.top);};
+    canvas.ontouchmove=e=>{e.preventDefault();if(!wbDrawing)return;var t=e.touches[0],r=canvas.getBoundingClientRect();wbDraw(t.clientX-r.left,t.clientY-r.top);};
+    canvas.ontouchend=()=>wbDrawing=false;
+  },150);
+}
+function wbDraw(x,y){if(!wbCtx)return;if(wbTool==='eraser'){wbCtx.globalCompositeOperation='destination-out';wbCtx.lineWidth=wbBrush*4;}else{wbCtx.globalCompositeOperation='source-over';wbCtx.lineWidth=wbBrush;wbCtx.strokeStyle=wbColor;}wbCtx.lineCap='round';wbCtx.lineJoin='round';wbCtx.lineTo(x,y);wbCtx.stroke();wbCtx.beginPath();wbCtx.moveTo(x,y);}
+function wbSetTool(t,btn){wbTool=t;document.querySelectorAll('.wb-tool').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function wbSetColor(c,el){wbColor=c;document.getElementById('wb-pen').click();document.querySelectorAll('.wb-color').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function wbSaveHistory(){if(!wbCtx)return;wbHistory.push(wbCtx.getImageData(0,0,wbCtx.canvas.width,wbCtx.canvas.height));if(wbHistory.length>20)wbHistory.shift();}
+function wbUndo(){if(!wbCtx||!wbHistory.length)return;wbCtx.putImageData(wbHistory.pop(),0,0);}
+function wbClear(){if(!wbCtx)return;wbSaveHistory();wbCtx.clearRect(0,0,wbCtx.canvas.width,wbCtx.canvas.height);wbCtx.fillStyle='#1c1c1e';wbCtx.fillRect(0,0,wbCtx.canvas.width,wbCtx.canvas.height);}
+function wbDownload(){if(!wbCtx)return;var a=document.createElement('a');a.download='whiteboard.png';a.href=wbCtx.canvas.toDataURL();a.click();}
+
+// ── NEWS ──────────────────────────────────────────────────────────
+var newsCategory='world';
+var newsData={world:[{source:'Reuters',title:'Global leaders meet to discuss climate action ahead of major summit',time:'2h ago'},{source:'AP News',title:'International space agency announces new lunar mission timeline',time:'3h ago'},{source:'BBC',title:'Scientists discover new carbon capture method using ocean algae',time:'4h ago'},{source:'Reuters',title:'Economic forums signal cautious optimism for global growth in 2026',time:'5h ago'},{source:'AFP',title:'Historic peace talks resume between longstanding rival nations',time:'6h ago'}],tech:[{source:'The Verge',title:'Next-generation AI models show unprecedented reasoning capabilities',time:'1h ago'},{source:'Wired',title:'Electric vehicles reach cost parity with gas cars in major markets',time:'2h ago'},{source:'TechCrunch',title:'Startup raises $400M to build next-gen spatial computing platform',time:'3h ago'},{source:'Ars Technica',title:'New battery chemistry promises 1,000 mile range for EVs',time:'4h ago'},{source:'MIT Tech Review',title:'Quantum computers achieve new milestone in error correction',time:'5h ago'}],film:[{source:'Variety',title:'A24 announces slate of new films from emerging directors',time:'1h ago'},{source:'Hollywood Reporter',title:'Streaming wars continue as platforms battle for original content',time:'3h ago'},{source:'Deadline',title:'New cinematography techniques revolutionizing low-budget filmmaking',time:'4h ago'},{source:'IndieWire',title:'Film festival produces breakout debut from first-time director',time:'6h ago'},{source:'Variety',title:'Directors guild releases new guidelines for AI in production',time:'8h ago'}],local:[{source:'Idaho Statesman',title:'Boise tech sector sees record growth with new company relocations',time:'2h ago'},{source:'BSU News',title:'Boise State Innovation & Design program earns national recognition',time:'4h ago'},{source:'Idaho Press',title:'Nampa city council approves new arts and culture district downtown',time:'5h ago'},{source:'Boise Weekly',title:'Local filmmakers showcase work at Treasure Valley film festival',time:'7h ago'},{source:'Idaho Statesman',title:'Mountain bike trails expansion planned for Boise foothills',time:'9h ago'}]};
+function loadNews(){renderNewsApp();}
+function renderNewsApp(){
+  var el=document.getElementById('news-content');if(!el)return;
+  var html='<div class="news-tabs">'+['world','tech','film','local'].map(c=>'<button class="news-tab'+(c===newsCategory?' active':'')+'" onclick="newsCategory=\''+c+'\';renderNewsApp()">'+c.charAt(0).toUpperCase()+c.slice(1)+'</button>').join('')+'</div><div class="news-list">';
+  (newsData[newsCategory]||[]).forEach(n=>{html+='<div class="news-item"><div class="news-source">'+n.source+'</div><div class="news-title">'+n.title+'</div><div class="news-time">'+n.time+'</div></div>';});
+  el.innerHTML=html+'</div>';
+}
+
+// ── SPOTIFY ───────────────────────────────────────────────────────
+var spotifyTracks=[{title:'Interstellar Main Theme',artist:'Hans Zimmer',dur:342,color:['#0d1a3a','#1a3060'],emoji:'🌌'},{title:'Time',artist:'Hans Zimmer',dur:275,color:['#0d1117','#1a3a4a'],emoji:'⏳'},{title:'Experience',artist:'Ludovico Einaudi',dur:313,color:['#1a0a2e','#4a1a6a'],emoji:'🌙'},{title:'First Steps',artist:'Hans Zimmer',dur:250,color:['#0a2030','#1a4060'],emoji:'🚀'},{title:'Arrival of the Birds',artist:'Cinematic Orchestra',dur:306,color:['#0a1a0a','#1a3a1a'],emoji:'🦅'},{title:'On the Nature of Daylight',artist:'Max Richter',dur:402,color:['#2a1a0a','#4a3010'],emoji:'🌅'}];
+var spotTrack=0,spotPlaying=false,spotPos=0,spotInterval=null;
+function renderSpotifyApp(){
+  var el=document.getElementById('spotify-content');if(!el)return;
+  var t=spotifyTracks[spotTrack],pct=spotPos/t.dur*100;
+  var em=Math.floor(spotPos/60),es=spotPos%60,tm=Math.floor(t.dur/60),ts=t.dur%60;
+  el.innerHTML='<div style="background:linear-gradient(180deg,'+t.color[0]+' 0%,'+t.color[1]+' 50%,#121212 100%);border-radius:0 0 12px 12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px">'+
+    '<div style="width:150px;height:150px;border-radius:12px;background:linear-gradient(135deg,'+t.color[1]+','+t.color[0]+');display:flex;align-items:center;justify-content:center;font-size:68px;box-shadow:0 8px 32px rgba(0,0,0,0.6)">'+t.emoji+'</div>'+
+    '<div style="font-size:17px;font-weight:600;color:#fff;text-align:center">'+t.title+'</div>'+
+    '<div style="font-size:13px;color:rgba(255,255,255,0.6);text-align:center">'+t.artist+'</div>'+
+    '<div style="width:100%"><div class="spotify-bar" onclick="spotSeek(event,this)"><div class="spotify-fill" id="spot-fill" style="width:'+pct+'%"></div></div><div class="spotify-times"><span class="spotify-time">'+pad(em)+':'+pad(es)+'</span><span class="spotify-time">'+pad(tm)+':'+pad(ts)+'</span></div></div>'+
+    '<div class="spotify-controls"><button class="spotify-btn" onclick="spotPrev()">⏮</button><button class="spotify-btn play-btn" onclick="spotToggle()">'+(spotPlaying?'⏸':'▶')+'</button><button class="spotify-btn" onclick="spotNext()">⏭</button></div>'+
+    '<div style="width:100%;border-top:0.5px solid rgba(255,255,255,0.1);padding-top:10px">'+spotifyTracks.map((tr,i)=>'<div class="spotify-queue-item" onclick="spotTrack='+i+';spotPos=0;spotPlaying=true;startSpotInterval();renderSpotifyApp()"><div class="spotify-queue-thumb">'+tr.emoji+'</div><div class="spotify-queue-info"><div class="spotify-queue-title" style="'+(i===spotTrack?'color:#1db954':'')+'">'+tr.title+'</div><div class="spotify-queue-artist">'+tr.artist+'</div></div></div>').join('')+'</div>'+
+    '</div>';
+}
+function spotToggle(){spotPlaying=!spotPlaying;if(spotPlaying)startSpotInterval();else clearInterval(spotInterval);renderSpotifyApp();}
+function startSpotInterval(){clearInterval(spotInterval);spotInterval=setInterval(()=>{spotPos++;if(spotPos>=spotifyTracks[spotTrack].dur){spotNext();return;}var f=document.getElementById('spot-fill');if(f)f.style.width=(spotPos/spotifyTracks[spotTrack].dur*100)+'%';},1000);}
+function spotNext(){spotTrack=(spotTrack+1)%spotifyTracks.length;spotPos=0;if(spotPlaying)startSpotInterval();renderSpotifyApp();}
+function spotPrev(){spotTrack=(spotTrack-1+spotifyTracks.length)%spotifyTracks.length;spotPos=0;if(spotPlaying)startSpotInterval();renderSpotifyApp();}
+function spotSeek(e,bar){spotPos=Math.floor(e.offsetX/bar.offsetWidth*spotifyTracks[spotTrack].dur);renderSpotifyApp();}
+
+// ── TYPING TEST ───────────────────────────────────────────────────
+var typingTexts=['The best camera is the one you have with you. Every frame tells a story if you know how to see it.','Creativity is intelligence having fun. Build something today that the world has never seen before.','The secret to getting ahead is getting started. You already have everything you need right now.','Light makes photography. Embrace it, admire it, love it. But above all, know how to use it.','Every great film starts with a single shot. Pick up the camera and start where you are.'];
+var typingText='',typingInput='',typingStart=null,typingDone=false,typingWPM=0,typingAcc=100;
+function initTyping(){typingText=typingTexts[Math.floor(Math.random()*typingTexts.length)];typingInput='';typingStart=null;typingDone=false;typingWPM=0;typingAcc=100;renderTypingApp();}
+function renderTypingApp(){
+  var el=document.getElementById('typing-content');if(!el)return;
+  var html='<div class="typing-stats"><div class="typing-stat"><div class="typing-stat-val" id="t-wpm">'+typingWPM+'</div><div class="typing-stat-lbl">WPM</div></div><div class="typing-stat"><div class="typing-stat-val" id="t-acc">'+typingAcc+'%</div><div class="typing-stat-lbl">Accuracy</div></div><div class="typing-stat"><div class="typing-stat-val" id="t-time">0s</div><div class="typing-stat-lbl">Time</div></div></div><div class="typing-text">';
+  typingText.split('').forEach((ch,i)=>{var cls=i<typingInput.length?'typing-char '+(typingInput[i]===ch?'correct':'incorrect'):i===typingInput.length?'typing-char current':'typing-char pending';html+='<span class="'+cls+'">'+(ch===' '?'&nbsp;':ch)+'</span>';});
+  html+='</div>';
+  if(typingDone){html+='<div style="text-align:center;padding:12px;font-size:15px;color:var(--green)">✓ Complete! '+typingWPM+' WPM · '+typingAcc+'% accuracy</div><button onclick="initTyping()" style="width:100%;background:var(--blue);border:none;border-radius:10px;padding:12px;color:#fff;font-size:14px;cursor:pointer;font-family:Inter,sans-serif">New Test</button>';}
+  else{html+='<input class="typing-input" id="typing-inp" placeholder="Click here and start typing..." oninput="typingOnInput(this.value)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>';}
+  el.innerHTML=html;
+  if(!typingDone){var inp=document.getElementById('typing-inp');if(inp){inp.value=typingInput;}}
+}
+function typingOnInput(val){
+  if(!typingStart&&val.length>0)typingStart=Date.now();
+  typingInput=val;
+  var correct=0;for(var i=0;i<val.length;i++)if(val[i]===typingText[i])correct++;
+  typingAcc=val.length?Math.round(correct/val.length*100):100;
+  var elapsed=(Date.now()-(typingStart||Date.now()))/60000;
+  typingWPM=elapsed>0.001?Math.round((val.length/5)/elapsed):0;
+  if(val.length>=typingText.length)typingDone=true;
+  renderTypingApp();
+  if(typingStart){var s=Math.round((Date.now()-typingStart)/1000);var el=document.getElementById('t-time');if(el)el.textContent=s+'s';}
+}
+
+// ── SOUNDBOARD ────────────────────────────────────────────────────
+var sounds=[{emoji:'🥁',label:'Kick',freq:60,type:'sin',dur:.3,color:'#ff453a'},{emoji:'🎵',label:'Snare',freq:200,type:'noise',dur:.2,color:'#0a84ff'},{emoji:'🎶',label:'Hi-Hat',freq:800,type:'noise',dur:.1,color:'#30d158'},{emoji:'🔔',label:'Bell',freq:440,type:'sin',dur:.8,color:'#ffd60a'},{emoji:'💥',label:'Boom',freq:40,type:'sin',dur:.5,color:'#bf5af2'},{emoji:'🎺',label:'Horn',freq:350,type:'sqr',dur:.4,color:'#ff9500'},{emoji:'👏',label:'Clap',freq:300,type:'noise',dur:.15,color:'#ff375f'},{emoji:'🎹',label:'Piano C',freq:523,type:'tri',dur:.6,color:'#5ac8fa'},{emoji:'🌊',label:'Bass',freq:80,type:'sin',dur:1,color:'#0a84ff'}];
+var audioCtx=null;
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playSound(s){
+  try{var ctx=getAudioCtx();var gain=ctx.createGain();gain.connect(ctx.destination);
+  if(s.type==='noise'){var buf=ctx.createBuffer(1,ctx.sampleRate*s.dur,ctx.sampleRate);var data=buf.getChannelData(0);for(var i=0;i<data.length;i++)data[i]=Math.random()*2-1;var src=ctx.createBufferSource();src.buffer=buf;var filt=ctx.createBiquadFilter();filt.type='bandpass';filt.frequency.value=s.freq;src.connect(filt);filt.connect(gain);gain.gain.setValueAtTime(.5,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+s.dur);src.start();src.stop(ctx.currentTime+s.dur);}
+  else{var osc=ctx.createOscillator();osc.connect(gain);osc.type=s.type==='sqr'?'square':s.type==='tri'?'triangle':'sine';osc.frequency.setValueAtTime(s.freq,ctx.currentTime);gain.gain.setValueAtTime(.5,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+s.dur);osc.start();osc.stop(ctx.currentTime+s.dur);}
+  }catch(e){}
+}
+function renderSoundboardApp(){
+  var el=document.getElementById('soundboard-content');if(!el)return;
+  el.innerHTML='<div style="font-size:12px;color:var(--t3);margin-bottom:10px;text-align:center">Tap any pad to play</div><div class="sound-grid">'+sounds.map((s,i)=>'<button class="sound-btn" style="background:'+s.color+'22;color:'+s.color+';border:1.5px solid '+s.color+'55" onclick="playSound(sounds['+i+'])">'+s.emoji+'<span class="sound-btn-label">'+s.label+'</span></button>').join('')+'</div><div style="font-size:11px;color:var(--t4);text-align:center;margin-top:10px">Web Audio API · No files needed</div>';
+}
+
+// ── BUDGET ────────────────────────────────────────────────────────
+var budgetItems=[];
+try{budgetItems=JSON.parse(localStorage.getItem('eos_budget')||'[]');}catch(e){}
+if(!budgetItems.length){budgetItems=[{name:'BSU Tuition',cat:'Education',amount:-450,emoji:'🎓'},{name:'Paycheck',cat:'Income',amount:820,emoji:'💵'},{name:'Groceries',cat:'Food',amount:-65,emoji:'🛒'},{name:'Camera Lens',cat:'Gear',amount:-120,emoji:'📷'},{name:'Coffee',cat:'Food',amount:-8,emoji:'☕'}];localStorage.setItem('eos_budget',JSON.stringify(budgetItems));}
+function renderBudgetApp(){
+  var el=document.getElementById('budget-content');if(!el)return;
+  var income=budgetItems.filter(b=>b.amount>0).reduce((a,b)=>a+b.amount,0);
+  var expenses=Math.abs(budgetItems.filter(b=>b.amount<0).reduce((a,b)=>a+b.amount,0));
+  var balance=income-expenses,spendPct=income>0?Math.min(100,Math.round(expenses/income*100)):0;
+  el.innerHTML='<div class="budget-summary"><div class="budget-card"><div class="budget-card-val" style="color:var(--green)">$'+income.toFixed(0)+'</div><div class="budget-card-lbl">Income</div></div><div class="budget-card"><div class="budget-card-val" style="color:var(--red)">$'+expenses.toFixed(0)+'</div><div class="budget-card-lbl">Spent</div></div><div class="budget-card"><div class="budget-card-val" style="color:'+(balance>=0?'var(--green)':'var(--red)')+'">$'+Math.abs(balance).toFixed(0)+'</div><div class="budget-card-lbl">'+(balance>=0?'Left':'Over')+'</div></div></div>'+
+    '<div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-bottom:4px"><span>Spending</span><span>'+spendPct+'%</span></div><div class="budget-bar"><div class="budget-bar-fill" style="width:'+spendPct+'%;background:'+(spendPct>90?'var(--red)':spendPct>70?'var(--amber)':'var(--green)')+'"></div></div></div>'+
+    '<div class="budget-add"><input id="b-name" placeholder="Description"/><select id="b-cat" style="background:var(--surf2);border:none;border-radius:8px;padding:8px 6px;color:var(--t1);font-family:Inter,sans-serif;font-size:13px;outline:none"><option>Food</option><option>Gear</option><option>Education</option><option>Transport</option><option>Income</option><option>Other</option></select><input id="b-amt" type="number" placeholder="$" style="width:70px"/></div>'+
+    '<div style="display:flex;gap:6px"><button onclick="addBudgetItem(false)" style="flex:1;background:rgba(255,69,58,0.2);border:1px solid var(--red);border-radius:8px;padding:8px;color:var(--red);font-size:13px;cursor:pointer;font-family:Inter,sans-serif">− Expense</button><button onclick="addBudgetItem(true)" style="flex:1;background:rgba(48,209,88,0.2);border:1px solid var(--green);border-radius:8px;padding:8px;color:var(--green);font-size:13px;cursor:pointer;font-family:Inter,sans-serif">+ Income</button></div>'+
+    '<div class="budget-list">'+[...budgetItems].reverse().map((b,i)=>'<div class="budget-row"><span class="budget-row-emoji">'+b.emoji+'</span><div style="flex:1"><div class="budget-row-name">'+b.name+'</div><div class="budget-row-cat">'+b.cat+'</div></div><div class="budget-row-amt '+(b.amount>=0?'income':'expense')+'">'+(b.amount>=0?'+':'')+b.amount.toFixed(0)+'</div><button class="budget-del" onclick="delBudgetItem('+(budgetItems.length-1-i)+')">×</button></div>').join('')+'</div>';
+}
+function addBudgetItem(isIncome){var name=document.getElementById('b-name').value.trim(),cat=document.getElementById('b-cat').value,amt=parseFloat(document.getElementById('b-amt').value);if(!name||isNaN(amt)||amt<=0)return;var emojis={Food:'🛒',Gear:'📷',Education:'🎓',Transport:'🚗',Income:'💵',Other:'💳'};budgetItems.push({name,cat,amount:isIncome?amt:-amt,emoji:emojis[cat]||'💳'});localStorage.setItem('eos_budget',JSON.stringify(budgetItems));renderBudgetApp();}
+function delBudgetItem(i){budgetItems.splice(i,1);localStorage.setItem('eos_budget',JSON.stringify(budgetItems));renderBudgetApp();}
 
 function showNotif(app,icon,title,body){
   var stack=document.getElementById('notif-stack');
