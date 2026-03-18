@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#1c1c1e"/>
+<title>EthanOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1c1c1e;--bar:#2c2c2e;--surf:#2c2c2e;--surf2:#3a3a3c;--surf3:#48484a;
+  --b1:rgba(255,255,255,0.08);--b2:rgba(255,255,255,0.14);
+  --t1:#ffffff;--t2:#ebebf5cc;--t3:#ebebf599;--t4:#ebebf54d;
+  --blue:#0a84ff;--green:#30d158;--red:#ff453a;--amber:#ffd60a;--purple:#bf5af2;--pink:#ff375f;--teal:#5ac8fa;
+  --dock-h:72px;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:#000;color:var(--t1);-webkit-text-size-adjust:100%}
+
+/* ── BOOT ── */
+#boot{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.8s ease}
+#boot.fade{opacity:0;pointer-events:none}
+.boot-logo{font-size:72px;margin-bottom:24px;animation:bootpulse 1.5s ease-in-out infinite}
+@keyframes bootpulse{0%,100%{opacity:0.6}50%{opacity:1}}
+.boot-bar-wrap{width:200px;height:3px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden}
+.boot-bar-fill{height:100%;background:#fff;border-radius:2px;width:0;transition:width 0.05s linear}
+.boot-text{font-size:12px;color:rgba(255,255,255,0.4);margin-top:16px;letter-spacing:.05em}
+
+/* ── DESKTOP ── */
+#desktop{position:fixed;inset:0;display:none;flex-direction:column}
+#desktop.visible{display:flex}
+.wallpaper{position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 25%,#0f3460 50%,#533483 75%,#e94560 100%);z-index:0}
+.wallpaper::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(83,52,131,0.4),transparent 60%),radial-gradient(ellipse at 70% 60%,rgba(233,69,96,0.3),transparent 60%)}
+
+/* ── MENU BAR ── */
+.menubar{position:relative;z-index:100;height:28px;background:rgba(28,28,30,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:0.5px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.menubar-l{display:flex;align-items:center;gap:16px}
+.menubar-logo{font-size:15px;opacity:0.9}
+.menubar-app{font-size:13px;font-weight:500;color:var(--t1)}
+.menubar-items{display:flex;gap:14px}
+.menubar-item{font-size:13px;color:var(--t2);cursor:pointer}
+.menubar-r{display:flex;align-items:center;gap:14px}
+.menubar-stat{font-size:12px;color:var(--t2)}
+#mb-time{font-size:13px;font-weight:500;color:var(--t1)}
+
+/* ── DESKTOP AREA ── */
+.desktop-area{flex:1;position:relative;z-index:1;overflow:hidden}
+
+/* ── APP ICONS ── */
+.desktop-icons{position:absolute;top:16px;right:16px;display:flex;flex-direction:column;gap:20px;align-items:center}
+.d-icon{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.d-icon-img{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;transition:transform 0.1s;box-shadow:0 4px 16px rgba(0,0,0,0.4)}
+.d-icon:active .d-icon-img{transform:scale(0.92)}
+.d-icon-label{font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8);text-align:center;max-width:72px}
+
+/* ── WINDOWS ── */
+.win{position:absolute;background:rgba(28,28,30,0.95);border-radius:12px;border:0.5px solid var(--b2);box-shadow:0 20px 60px rgba(0,0,0,0.6);display:none;flex-direction:column;overflow:hidden;min-width:300px;min-height:200px;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+.win.open{display:flex}
+.win-titlebar{height:36px;display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0;cursor:move;user-select:none;-webkit-user-select:none;background:rgba(44,44,46,0.8);border-bottom:0.5px solid var(--b1)}
+.win-btns{display:flex;gap:7px}
+.win-btn{width:12px;height:12px;border-radius:50%;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.win-btn.close{background:#ff5f57}
+.win-btn.min{background:#febc2e}
+.win-btn.max{background:#28c840}
+.win-title{flex:1;text-align:center;font-size:13px;font-weight:500;color:var(--t2)}
+.win-body{flex:1;overflow:auto;padding:16px}
+
+/* ── DOCK ── */
+.dock-wrap{position:relative;z-index:100;display:flex;justify-content:center;padding-bottom:calc(8px + var(--sb));flex-shrink:0}
+.dock{background:rgba(44,44,46,0.7);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:0.5px solid var(--b2);border-radius:20px;padding:8px 12px;display:flex;gap:8px;align-items:flex-end;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.dock-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+.dock-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;transition:transform 0.15s ease;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.dock-item:active .dock-icon{transform:scale(0.88) translateY(-4px)}
+.dock-item:hover .dock-icon{transform:scale(1.15) translateY(-6px)}
+.dock-dot{width:4px;height:4px;border-radius:50%;background:var(--t2);opacity:0;transition:opacity 0.2s}
+.dock-item.open .dock-dot{opacity:1}
+.dock-sep{width:1px;height:44px;background:var(--b2);margin:0 4px;align-self:center}
+
+/* ── TERMINAL ── */
+.term-body{background:#000;border-radius:0 0 8px 8px;font-family:'SF Mono','Fira Code',monospace;font-size:13px;line-height:1.6;padding:12px;height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.term-output{flex:1;overflow-y:auto;margin-bottom:8px}
+.term-line{margin-bottom:2px}
+.term-line.cmd{color:#30d158}
+.term-line.out{color:#ebebf5cc}
+.term-line.err{color:#ff453a}
+.term-line.sys{color:#0a84ff}
+.term-line.warn{color:#ffd60a}
+.term-input-row{display:flex;align-items:center;gap:8px}
+.term-prompt{color:#30d158;white-space:nowrap;font-size:13px}
+.term-input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:'SF Mono','Fira Code',monospace;font-size:13px;caret-color:#30d158}
+
+/* ── WEATHER APP ── */
+.wx-app{display:flex;flex-direction:column;gap:16px}
+.wx-hero{text-align:center;padding:20px 0}
+.wx-city{font-size:15px;color:var(--t3);margin-bottom:4px}
+.wx-big-temp{font-size:72px;font-weight:200;color:var(--t1);line-height:1}
+.wx-cond{font-size:16px;color:var(--t3);margin-top:6px}
+.wx-range{font-size:14px;color:var(--t3);margin-top:4px}
+.wx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.wx-tile{background:rgba(255,255,255,0.06);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.wx-tile-label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+.wx-tile-val{font-size:22px;font-weight:500;color:var(--t1)}
+.wx-tile-sub{font-size:12px;color:var(--t3)}
+
+/* ── NOTES ── */
+.notes-list{display:flex;flex-direction:column;gap:8px;height:100%}
+.notes-toolbar{display:flex;gap:8px;margin-bottom:8px}
+.notes-toolbar input{flex:1;background:var(--surf2);border:none;border-radius:8px;padding:8px 12px;color:var(--t1);font-size:13px;outline:none}
+.notes-toolbar button{background:var(--blue);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+.note-item{background:rgba(255,255,255,0.06);border-radius:10px;padding:12px;cursor:pointer;position:relative}
+.note-item:hover{background:rgba(255,255,255,0.1)}
+.note-title{font-size:14px;font-weight:500;color:var(--t1);margin-bottom:3px}
+.note-preview{font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-date{font-size:11px;color:var(--t4);margin-top:4px}
+.note-del{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;padding:2px 6px}
+.note-editor{display:flex;flex-direction:column;height:100%}
+.note-editor-title{background:transparent;border:none;border-bottom:0.5px solid var(--b1);color:var(--t1);font-size:18px;font-weight:600;padding:0 0 10px;outline:none;width:100%;margin-bottom:10px}
+.note-editor-body{flex:1;background:transparent;border:none;color:var(--t2);font-size:14px;line-height:1.7;outline:none;resize:none;width:100%}
+
+/* ── CALENDAR ── */
+.cal-app{display:flex;flex-direction:column;height:100%}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-month{font-size:18px;font-weight:600;color:var(--t1)}
+.cal-nav{display:flex;gap:8px}
+.cal-nav button{background:var(--surf2);border:none;border-radius:8px;width:28px;height:28px;color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-name{text-align:center;font-size:11px;color:var(--t3);padding:4px 0;font-weight:500}
+.cal-day{text-align:center;padding:6px;border-radius:8px;font-size:13px;cursor:pointer;min-height:32px;display:flex;align-items:center;justify-content:center}
+.cal-day:hover{background:var(--surf2)}
+.cal-day.today{background:var(--blue);color:#fff;font-weight:600}
+.cal-day.other-month{color:var(--t4)}
+.cal-day.has-event{position:relative}
+.cal-day.has-event::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--blue)}
+.cal-day.today.has-event::after{background:#fff}
+
+/* ── PHOTOS ── */
+.photos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.photo-item{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.photo-item:hover{opacity:0.8}
+
+/* ── MUSIC ── */
+.music-app{display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px}
+.music-art{width:140px;height:140px;border-radius:16px;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.music-title{font-size:18px;font-weight:600;color:var(--t1);text-align:center}
+.music-artist{font-size:14px;color:var(--t3);text-align:center}
+.music-progress{width:100%;margin-top:4px}
+.music-bar{height:3px;background:var(--surf3);border-radius:2px;position:relative}
+.music-fill{height:100%;background:var(--t1);border-radius:2px;width:35%}
+.music-times{display:flex;justify-content:space-between;margin-top:4px}
+.music-time{font-size:11px;color:var(--t3)}
+.music-controls{display:flex;align-items:center;gap:24px;margin-top:4px}
+.music-btn{background:none;border:none;color:var(--t1);cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.music-btn.play{font-size:44px}
+.music-list{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:8px;border-top:0.5px solid var(--b1);padding-top:12px}
+.music-track{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.music-track:hover{background:var(--surf2)}
+.music-track.playing{background:rgba(10,132,255,0.15)}
+.music-track-num{font-size:12px;color:var(--t3);width:16px;text-align:center}
+.music-track-info{flex:1}
+.music-track-title{font-size:13px;color:var(--t1)}
+.music-track-artist{font-size:11px;color:var(--t3)}
+.music-track-dur{font-size:12px;color:var(--t3)}
+
+/* ── VERSE / CHALLENGE ── */
+.daily-app{display:flex;flex-direction:column;gap:20px}
+.daily-section{background:rgba(255,255,255,0.05);border-radius:12px;padding:16px}
+.daily-section-label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;font-weight:500}
+.daily-verse{font-size:16px;color:var(--t1);line-height:1.7;font-style:italic}
+.daily-ref{font-size:13px;color:var(--blue);margin-top:8px}
+.daily-challenge{font-size:15px;color:var(--t1);line-height:1.6;font-weight:500}
+.daily-tip{font-size:13px;color:var(--t3);margin-top:8px;line-height:1.6}
+.daily-tag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-top:8px;background:rgba(10,132,255,0.15);color:var(--blue);border:1px solid rgba(10,132,255,0.3)}
+.daily-nav{display:flex;gap:8px;margin-top:10px}
+.daily-nav button{background:var(--surf2);border:none;border-radius:8px;padding:6px 14px;color:var(--t2);font-size:12px;cursor:pointer}
+
+/* ── SLEEP ── */
+.sleep-app{display:flex;flex-direction:column;gap:14px}
+.sleep-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sleep-stat-box{background:rgba(255,255,255,0.06);border-radius:12px;padding:14px;text-align:center}
+.sleep-stat-val{font-size:28px;font-weight:300;color:var(--t1)}
+.sleep-stat-lbl{font-size:11px;color:var(--t3);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.sleep-btns-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sleep-log-btn{padding:16px;border-radius:12px;border:1px solid var(--b2);background:rgba(255,255,255,0.05);color:var(--t2);cursor:pointer;font-size:14px;font-family:'Inter',sans-serif;text-align:center;-webkit-tap-highlight-color:transparent;transition:all 0.15s}
+.sleep-log-btn.active{background:rgba(10,132,255,0.15);border-color:rgba(10,132,255,0.4);color:var(--blue)}
+.sleep-log-btn:active{transform:scale(0.97)}
+.sleep-log-icon{font-size:24px;margin-bottom:6px}
+.sleep-log-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;display:block}
+.sleep-log-time{font-size:14px;font-weight:500;color:var(--t1);margin-top:4px}
+.sleep-chart{background:rgba(255,255,255,0.05);border-radius:12px;padding:14px}
+.sleep-chart-title{font-size:12px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.sleep-bars-row{display:flex;align-items:flex-end;gap:6px;height:60px}
+.sleep-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.sleep-bar-fill{width:100%;background:rgba(10,132,255,0.3);border-radius:3px;min-height:4px;transition:height 0.3s}
+.sleep-bar-fill.today-bar{background:var(--blue)}
+.sleep-bar-day{font-size:10px;color:var(--t3)}
+
+/* ── MIRROR ── */
+.mirror-app{display:flex;flex-direction:column;height:100%;gap:14px}
+.mirror-q{font-size:18px;color:var(--t1);line-height:1.55;font-style:italic;padding:16px;background:rgba(255,255,255,0.05);border-radius:12px}
+.mirror-answered{font-size:14px;color:var(--t2);line-height:1.7;padding:14px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:2px solid var(--blue)}
+.mirror-ta{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--b1);border-radius:12px;padding:14px;color:var(--t1);font-size:14px;font-family:'Inter',sans-serif;line-height:1.7;outline:none;resize:none;min-height:120px}
+.mirror-ta::placeholder{color:var(--t4)}
+.mirror-save{width:100%;background:var(--blue);border:none;border-radius:10px;padding:12px;color:#fff;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mirror-count{font-size:12px;color:var(--t3);text-align:center}
+.mirror-archive-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.mirror-entry{background:rgba(255,255,255,0.05);border-radius:10px;padding:12px}
+.mirror-entry-date{font-size:11px;color:var(--t3);margin-bottom:4px}
+.mirror-entry-q{font-size:12px;color:var(--t3);font-style:italic;margin-bottom:6px}
+.mirror-entry-a{font-size:13px;color:var(--t2);line-height:1.6}
+
+/* ── TODOS ── */
+.todos-app{display:flex;flex-direction:column;height:100%;gap:10px}
+.todos-add{display:flex;gap:8px}
+.todos-add input{flex:1;background:var(--surf2);border:none;border-radius:10px;padding:10px 14px;color:var(--t1);font-size:14px;font-family:'Inter',sans-serif;outline:none}
+.todos-add input::placeholder{color:var(--t4)}
+.todos-add button{background:var(--blue);border:none;border-radius:10px;padding:10px 16px;color:#fff;font-size:14px;cursor:pointer;white-space:nowrap}
+.todos-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.todo-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px}
+.todo-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--b2);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:all 0.15s}
+.todo-check.done{background:var(--green);border-color:var(--green)}
+.todo-check.done::after{content:'✓';font-size:11px;color:#000;font-weight:700}
+.todo-text{flex:1;font-size:14px;color:var(--t1)}
+.todo-text.done{text-decoration:line-through;color:var(--t3)}
+.todo-del{background:none;border:none;color:var(--t4);cursor:pointer;font-size:18px;padding:0 4px;-webkit-tap-highlight-color:transparent}
+.todos-clear{background:none;border:none;color:var(--t3);font-size:12px;cursor:pointer;padding:4px 0;text-align:left}
+
+/* ── CALCULATOR ── */
+.calc-app{display:flex;flex-direction:column;gap:10px}
+.calc-display{background:rgba(0,0,0,0.4);border-radius:12px;padding:16px;text-align:right}
+.calc-expr{font-size:14px;color:var(--t3);min-height:20px}
+.calc-result{font-size:44px;font-weight:200;color:var(--t1);word-break:break-all}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calc-btn{padding:16px 0;border-radius:12px;border:none;font-size:18px;font-family:'Inter',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity 0.1s}
+.calc-btn:active{opacity:0.7}
+.calc-btn.op{background:rgba(255,159,10,0.9);color:#fff}
+.calc-btn.fn{background:var(--surf3);color:var(--t1)}
+.calc-btn.num{background:var(--surf2);color:var(--t1)}
+.calc-btn.zero{grid-column:span 2;text-align:left;padding-left:24px}
+.calc-btn.eq{background:rgba(255,159,10,0.9);color:#fff}
+
+/* ── SETTINGS ── */
+.settings-app{display:flex;flex-direction:column;gap:8px}
+.settings-section{background:rgba(255,255,255,0.05);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:0.5px solid var(--b1)}
+.settings-row:last-child{border-bottom:none}
+.settings-row-l{display:flex;flex-direction:column;gap:2px}
+.settings-label{font-size:14px;color:var(--t1)}
+.settings-sub{font-size:12px;color:var(--t3)}
+.toggle{width:44px;height:26px;border-radius:13px;background:var(--surf3);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;width:22px;height:22px;border-radius:11px;background:#fff;top:2px;left:2px;transition:left 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.toggle.on::after{left:20px}
+.settings-section-title{font-size:13px;color:var(--t3);padding:8px 16px 4px;text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+
+/* ── NOTIFICATIONS ── */
+.notif-stack{position:absolute;top:40px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:200;pointer-events:none;width:280px}
+.notif{background:rgba(44,44,46,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0.5px solid var(--b2);border-radius:14px;padding:12px 14px;pointer-events:all;animation:nslide 0.3s ease both}
+@keyframes nslide{from{opacity:0;transform:translateY(-10px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.notif-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.notif-icon{font-size:14px}
+.notif-app{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.notif-time{font-size:11px;color:var(--t3);margin-left:auto}
+.notif-title{font-size:13px;font-weight:500;color:var(--t1);margin-bottom:2px}
+.notif-body{font-size:12px;color:var(--t2);line-height:1.4}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surf3);border-radius:2px}
+
+/* window resize handle */
+.win-resize{position:absolute;bottom:0;right:0;width:16px;height:16px;cursor:se-resize;opacity:0}
+
+/* ── MAPS ── */
+.maps-app{position:relative;height:100%;display:flex;flex-direction:column}
+.maps-search{display:flex;gap:8px;margin-bottom:10px}
+.maps-search input{flex:1;background:var(--surf2);border:none;border-radius:10px;padding:10px 14px;color:var(--t1);font-size:13px;font-family:'Inter',sans-serif;outline:none}
+.maps-search button{background:var(--blue);border:none;border-radius:10px;padding:10px 16px;color:#fff;font-size:13px;cursor:pointer}
+.maps-frame{flex:1;border-radius:12px;overflow:hidden;border:1px solid var(--b1)}
+.maps-frame iframe{width:100%;height:100%;border:none}
+
+/* ── CAMERA ── */
+.camera-app{display:flex;flex-direction:column;align-items:center;gap:12px;height:100%}
+.camera-view{width:100%;flex:1;border-radius:12px;overflow:hidden;background:#000;position:relative}
+#camera-video{width:100%;height:100%;object-fit:cover}
+#camera-canvas{display:none}
+.camera-controls{display:flex;gap:16px;align-items:center}
+.camera-shutter{width:60px;height:60px;border-radius:50%;background:#fff;border:3px solid rgba(255,255,255,0.4);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 0.1s}
+.camera-shutter:active{transform:scale(0.92)}
+.camera-thumb{width:44px;height:44px;border-radius:8px;background:var(--surf2);overflow:hidden;cursor:pointer}
+.camera-thumb img{width:100%;height:100%;object-fit:cover}
+.camera-switch{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.camera-filter-row{display:flex;gap:8px;overflow-x:auto;width:100%;padding-bottom:4px}
+.camera-filter{font-size:11px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,0.1);color:var(--t2);border:none;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif}
+.camera-filter.active{background:rgba(255,255,255,0.9);color:#000}
+.camera-photos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.camera-saved-photo{aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--surf2);cursor:pointer}
+.camera-saved-photo img{width:100%;height:100%;object-fit:cover}
+
+/* ── CLOCK ── */
+.clock-app{display:flex;flex-direction:column;gap:16px}
+.clock-tabs{display:flex;gap:2px;background:var(--surf2);border-radius:10px;padding:3px}
+.clock-tab{flex:1;padding:7px;border-radius:8px;border:none;background:transparent;color:var(--t3);font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.15s}
+.clock-tab.active{background:var(--surf);color:var(--t1);box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.world-clock-list{display:flex;flex-direction:column;gap:1px}
+.wc-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:0.5px solid var(--b1)}
+.wc-row:last-child{border-bottom:none}
+.wc-city{font-size:15px;color:var(--t1)}
+.wc-offset{font-size:12px;color:var(--t3)}
+.wc-time{font-size:22px;font-weight:300;color:var(--t1)}
+.wc-ampm{font-size:13px;color:var(--t3)}
+.sw-display{text-align:center;padding:20px 0}
+.sw-time{font-size:64px;font-weight:200;color:var(--t1);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.sw-ms{font-size:32px;color:var(--t3);font-weight:200}
+.sw-controls{display:flex;gap:12px;justify-content:center;margin-top:8px}
+.sw-btn{width:64px;height:64px;border-radius:50%;border:none;font-size:14px;font-family:'Inter',sans-serif;cursor:pointer;font-weight:500;-webkit-tap-highlight-color:transparent}
+.sw-btn.start{background:rgba(48,209,88,0.2);color:var(--green)}
+.sw-btn.stop{background:rgba(255,69,58,0.2);color:var(--red)}
+.sw-btn.reset{background:var(--surf2);color:var(--t1)}
+.sw-laps{max-height:120px;overflow-y:auto;margin-top:12px}
+.sw-lap{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--b1);font-size:13px;color:var(--t2)}
+.timer-display{text-align:center;padding:16px 0}
+.timer-time{font-size:64px;font-weight:200;color:var(--t1);font-variant-numeric:tabular-nums}
+.timer-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.timer-input-box{background:var(--surf2);border-radius:12px;padding:12px;text-align:center}
+.timer-input-val{font-size:32px;font-weight:300;color:var(--t1);margin-bottom:4px}
+.timer-input-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.timer-input-adj{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.timer-adj-btn{background:none;border:none;color:var(--blue);font-size:18px;cursor:pointer;padding:2px 8px}
+
+/* ── FILES ── */
+.files-app{display:flex;flex-direction:column;height:100%;gap:10px}
+.files-toolbar{display:flex;gap:8px;align-items:center}
+.files-path{font-size:13px;color:var(--t3);flex:1}
+.files-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1;overflow-y:auto;align-content:start}
+.file-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:8px;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.file-item:hover{background:rgba(255,255,255,0.06)}
+.file-item:active{background:rgba(255,255,255,0.1)}
+.file-icon{font-size:36px}
+.file-name{font-size:11px;color:var(--t2);text-align:center;word-break:break-word;line-height:1.3}
+.file-drop-zone{border:2px dashed var(--b2);border-radius:12px;padding:24px;text-align:center;color:var(--t3);font-size:13px;margin-top:8px;transition:border-color 0.2s}
+.file-drop-zone.drag-over{border-color:var(--blue);color:var(--blue)}
+
+/* ── CONTACTS ── */
+.contacts-app{display:flex;flex-direction:column;height:100%;gap:10px}
+.contacts-search input{width:100%;background:var(--surf2);border:none;border-radius:10px;padding:10px 14px;color:var(--t1);font-size:13px;font-family:'Inter',sans-serif;outline:none}
+.contacts-list{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.contact-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--b1);cursor:pointer}
+.contact-row:last-child{border-bottom:none}
+.contact-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:#fff;flex-shrink:0}
+.contact-info{flex:1}
+.contact-name{font-size:14px;color:var(--t1);font-weight:500}
+.contact-detail{font-size:12px;color:var(--t3);margin-top:1px}
+.contact-detail-view{display:flex;flex-direction:column;gap:12px;height:100%}
+.contact-detail-avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;margin:0 auto}
+.contact-detail-name{font-size:22px;font-weight:600;text-align:center;color:var(--t1)}
+.contact-actions{display:flex;gap:12px;justify-content:center}
+.contact-action-btn{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.contact-action-icon{width:44px;height:44px;border-radius:50%;background:rgba(10,132,255,0.2);display:flex;align-items:center;justify-content:center;font-size:18px}
+.contact-action-label{font-size:11px;color:var(--blue)}
+.contact-fields{background:var(--surf2);border-radius:12px;overflow:hidden}
+.contact-field{display:flex;align-items:center;padding:12px 14px;border-bottom:0.5px solid var(--b1)}
+.contact-field:last-child{border-bottom:none}
+.contact-field-label{font-size:12px;color:var(--t3);width:80px;flex-shrink:0}
+.contact-field-val{font-size:14px;color:var(--blue)}
+
+/* ── BROWSER ── */
+.browser-app{display:flex;flex-direction:column;height:100%}
+.browser-bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.browser-nav-btns{display:flex;gap:4px}
+.browser-nav-btn{background:var(--surf2);border:none;border-radius:8px;width:28px;height:28px;color:var(--t2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.browser-url{flex:1;background:var(--surf2);border:none;border-radius:10px;padding:8px 14px;color:var(--t1);font-size:13px;font-family:'Inter',sans-serif;outline:none}
+.browser-go{background:var(--blue);border:none;border-radius:10px;padding:8px 14px;color:#fff;font-size:13px;cursor:pointer}
+.browser-frame{flex:1;border-radius:12px;overflow:hidden;border:1px solid var(--b1);background:var(--surf)}
+.browser-frame iframe{width:100%;height:100%;border:none}
+.browser-bookmarks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.browser-bm{font-size:12px;padding:5px 12px;border-radius:20px;background:var(--surf2);color:var(--t2);border:none;cursor:pointer;font-family:'Inter',sans-serif}
+
+/* ── STOCKS ── */
+.stocks-app{display:flex;flex-direction:column;gap:10px}
+.stock-list{display:flex;flex-direction:column;gap:6px}
+.stock-row{display:flex;align-items:center;padding:12px 14px;background:rgba(255,255,255,0.05);border-radius:12px;gap:12px}
+.stock-ticker{font-size:15px;font-weight:600;color:var(--t1);min-width:52px}
+.stock-name{font-size:12px;color:var(--t3);flex:1}
+.stock-price{font-size:16px;font-weight:500;color:var(--t1);text-align:right}
+.stock-change{font-size:12px;font-weight:500;padding:3px 8px;border-radius:6px;text-align:right;min-width:60px}
+.stock-change.up{background:rgba(48,209,88,0.15);color:var(--green)}
+.stock-change.down{background:rgba(255,69,58,0.15);color:var(--red)}
+.stocks-disclaimer{font-size:11px;color:var(--t4);text-align:center;margin-top:4px}
+.stocks-last{font-size:11px;color:var(--t3);text-align:right;margin-bottom:4px}
+
+/* ── HABITS ── */
+.habits-app{display:flex;flex-direction:column;height:100%;gap:12px}
+.habit-add-row{display:flex;gap:8px}
+.habit-add-row input{flex:1;background:var(--surf2);border:none;border-radius:10px;padding:10px 14px;color:var(--t1);font-size:13px;font-family:'Inter',sans-serif;outline:none}
+.habit-add-row button{background:var(--blue);border:none;border-radius:10px;padding:10px 16px;color:#fff;font-size:13px;cursor:pointer}
+.habit-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.habit-row{background:rgba(255,255,255,0.05);border-radius:12px;padding:14px}
+.habit-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.habit-emoji{font-size:22px}
+.habit-name{flex:1;font-size:14px;font-weight:500;color:var(--t1)}
+.habit-streak{font-size:13px;color:var(--amber);font-weight:600}
+.habit-del{background:none;border:none;color:var(--t4);cursor:pointer;font-size:16px;padding:0 4px}
+.habit-dots{display:flex;gap:5px}
+.habit-dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--b2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--t3);-webkit-tap-highlight-color:transparent;transition:all 0.15s}
+.habit-dot.done{background:var(--green);border-color:var(--green);color:#000;font-weight:700}
+.habit-dot.today{border-color:var(--blue)}
+
+/* ── AI ASSISTANT ── */
+.ai-app{display:flex;flex-direction:column;height:100%;gap:0}
+.ai-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 12px}
+.ai-msg{display:flex;gap:10px;align-items:flex-start}
+.ai-msg.user{flex-direction:row-reverse}
+.ai-bubble{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.6}
+.ai-msg.assistant .ai-bubble{background:rgba(255,255,255,0.08);color:var(--t1);border-radius:4px 16px 16px 16px}
+.ai-msg.user .ai-bubble{background:var(--blue);color:#fff;border-radius:16px 4px 16px 16px}
+.ai-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ai-input-row{display:flex;gap:8px;padding-top:10px;border-top:0.5px solid var(--b1)}
+.ai-input{flex:1;background:var(--surf2);border:none;border-radius:10px;padding:10px 14px;color:var(--t1);font-size:14px;font-family:'Inter',sans-serif;outline:none}
+.ai-send{background:var(--blue);border:none;border-radius:10px;padding:10px 16px;color:#fff;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ai-typing{display:flex;gap:4px;align-items:center;padding:10px 14px}
+.ai-typing span{width:6px;height:6px;border-radius:50%;background:var(--t3);animation:typing 1.2s ease-in-out infinite}
+.ai-typing span:nth-child(2){animation-delay:.2s}
+.ai-typing span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:1}}
+
+/* ── WEATHER 7-DAY ── */
+.forecast-app{display:flex;flex-direction:column;gap:12px}
+.forecast-hero{text-align:center;padding:16px 0}
+.forecast-big{font-size:72px;font-weight:200;color:var(--t1);line-height:1}
+.forecast-desc{font-size:16px;color:var(--t3);margin-top:4px}
+.forecast-range{font-size:14px;color:var(--t3);margin-top:4px}
+.forecast-7day{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,0.05);border-radius:12px;overflow:hidden}
+.forecast-day{display:flex;align-items:center;padding:12px 16px;border-bottom:0.5px solid var(--b1)}
+.forecast-day:last-child{border-bottom:none}
+.forecast-day-name{font-size:14px;color:var(--t1);width:48px}
+.forecast-day-icon{font-size:18px;flex:1;text-align:center}
+.forecast-day-range{font-size:14px;color:var(--t2);text-align:right}
+.forecast-day-hi{color:var(--t1);font-weight:500}
+.forecast-day-lo{color:var(--t3)}
+.forecast-hourly{display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+.forecast-hour{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:52px;padding:10px 6px;background:rgba(255,255,255,0.05);border-radius:10px}
+.forecast-hour-time{font-size:11px;color:var(--t3)}
+.forecast-hour-icon{font-size:18px}
+.forecast-hour-temp{font-size:14px;font-weight:500;color:var(--t1)}
+
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div class="boot-logo">🍎</div>
+  <div class="boot-bar-wrap"><div class="boot-bar-fill" id="boot-bar"></div></div>
+  <div class="boot-text" id="boot-text">Starting up...</div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+  <div class="wallpaper"></div>
+
+  <!-- MENU BAR -->
+  <div class="menubar">
+    <div class="menubar-l">
+      <span class="menubar-logo">🍎</span>
+      <span class="menubar-app" id="mb-app">EthanOS</span>
+    </div>
+    <div class="menubar-r">
+      <span class="menubar-stat" id="mb-weather">—</span>
+      <span class="menubar-stat" id="mb-date"></span>
+      <span id="mb-time"></span>
+    </div>
+  </div>
+
+  <!-- DESKTOP AREA -->
+  <div class="desktop-area" id="desktop-area">
+
+    <!-- NOTIFICATIONS -->
+    <div class="notif-stack" id="notif-stack"></div>
+
+    <!-- DESKTOP ICONS -->
+    <div class="desktop-icons">
+      <div class="d-icon" onclick="openApp('weather')">
+        <div class="d-icon-img" style="background:linear-gradient(135deg,#1c6ef3,#56b4f5)">🌤</div>
+        <span class="d-icon-label">Weather</span>
+      </div>
+      <div class="d-icon" onclick="openApp('daily')">
+        <div class="d-icon-img" style="background:linear-gradient(135deg,#ff9500,#ffcc00)">📖</div>
+        <span class="d-icon-label">Daily</span>
+      </div>
+      <div class="d-icon" onclick="openApp('mirror')">
+        <div class="d-icon-img" style="background:linear-gradient(135deg,#5e5ce6,#bf5af2)">🪞</div>
+        <span class="d-icon-label">Mirror</span>
+      </div>
+    </div>
+
+    <!-- WINDOWS -->
+
+    <!-- TERMINAL -->
+    <div class="win" id="win-terminal" style="width:520px;height:360px;top:60px;left:60px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-terminal')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('terminal')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Terminal</div>
+      </div>
+      <div class="term-body" id="term-body">
+        <div class="term-output" id="term-output"></div>
+        <div class="term-input-row">
+          <span class="term-prompt">ethan@ethanos ~ %</span>
+          <input class="term-input" id="term-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type a command..." onkeydown="termKeydown(event)"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEATHER -->
+    <div class="win" id="win-weather" style="width:340px;height:480px;top:60px;left:100px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-weather')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('weather')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Weather</div>
+      </div>
+      <div class="win-body"><div class="wx-app" id="wx-app-content"><div style="color:var(--t3);font-size:13px">Loading...</div></div></div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="win" id="win-notes" style="width:400px;height:420px;top:80px;left:140px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-notes')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('notes')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title" id="notes-win-title">Notes</div>
+      </div>
+      <div class="win-body" id="notes-body" style="display:flex;flex-direction:column;height:calc(100% - 36px);padding:12px"></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="win" id="win-calendar" style="width:340px;height:380px;top:70px;left:120px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-calendar')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('calendar')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Calendar</div>
+      </div>
+      <div class="win-body"><div class="cal-app" id="cal-app-content"></div></div>
+    </div>
+
+    <!-- DAILY -->
+    <div class="win" id="win-daily" style="width:360px;height:480px;top:80px;left:130px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-daily')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('daily')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Daily</div>
+      </div>
+      <div class="win-body"><div class="daily-app" id="daily-content"></div></div>
+    </div>
+
+    <!-- SLEEP -->
+    <div class="win" id="win-sleep" style="width:360px;height:420px;top:90px;left:150px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-sleep')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('sleep')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Sleep</div>
+      </div>
+      <div class="win-body"><div class="sleep-app" id="sleep-app-content"></div></div>
+    </div>
+
+    <!-- MIRROR -->
+    <div class="win" id="win-mirror" style="width:380px;height:460px;top:80px;left:140px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-mirror')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('mirror')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">The Mirror</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column"><div class="mirror-app" id="mirror-content" style="flex:1"></div></div>
+    </div>
+
+    <!-- TODOS -->
+    <div class="win" id="win-todos" style="width:340px;height:400px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-todos')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('todos')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Reminders</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column"><div class="todos-app" id="todos-content" style="flex:1"></div></div>
+    </div>
+
+    <!-- CALCULATOR -->
+    <div class="win" id="win-calculator" style="width:280px;height:420px;top:80px;left:120px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-calculator')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('calculator')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Calculator</div>
+      </div>
+      <div class="win-body"><div class="calc-app" id="calc-content"></div></div>
+    </div>
+
+    <!-- MUSIC -->
+    <div class="win" id="win-music" style="width:320px;height:480px;top:80px;left:130px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-music')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('music')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Music</div>
+      </div>
+      <div class="win-body"><div id="music-content"></div></div>
+    </div>
+
+    <!-- MAPS -->
+    <div class="win" id="win-maps" style="width:480px;height:440px;top:70px;left:100px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-maps')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('maps')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Maps</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column">
+        <div class="maps-search">
+          <input id="maps-input" placeholder="Search places..." onkeydown="if(event.key==='Enter')mapsSearch()"/>
+          <button onclick="mapsSearch()">Go</button>
+        </div>
+        <div class="maps-frame"><iframe id="maps-iframe" src="https://www.openstreetmap.org/export/embed.html?bbox=-116.65%2C43.55%2C-116.45%2C43.67&layer=mapnik&marker=43.6099%2C-116.5597" allowfullscreen></iframe></div>
+      </div>
+    </div>
+
+    <!-- CAMERA -->
+    <div class="win" id="win-camera" style="width:380px;height:500px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-camera')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('camera');stopCamera()"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Camera</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column">
+        <div class="camera-app">
+          <div class="camera-view"><video id="camera-video" autoplay playsinline muted></video><canvas id="camera-canvas"></canvas></div>
+          <div class="camera-filter-row" id="camera-filters">
+            <button class="camera-filter active" onclick="setFilter('none',this)">Normal</button>
+            <button class="camera-filter" onclick="setFilter('grayscale(100%)',this)">B&W</button>
+            <button class="camera-filter" onclick="setFilter('sepia(100%)',this)">Sepia</button>
+            <button class="camera-filter" onclick="setFilter('contrast(1.4) saturate(1.8)',this)">Vivid</button>
+            <button class="camera-filter" onclick="setFilter('hue-rotate(180deg)',this)">Cyber</button>
+          </div>
+          <div class="camera-controls">
+            <div class="camera-thumb" id="camera-last-thumb"><span style="font-size:20px;padding:10px">🖼</span></div>
+            <button class="camera-shutter" onclick="takePhoto()"></button>
+            <button class="camera-switch" onclick="switchCamera()">🔄</button>
+          </div>
+          <div class="camera-photos-grid" id="camera-photos"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLOCK -->
+    <div class="win" id="win-clock" style="width:340px;height:440px;top:70px;left:120px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-clock')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('clock')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Clock</div>
+      </div>
+      <div class="win-body"><div class="clock-app" id="clock-app-content"></div></div>
+    </div>
+
+    <!-- FILES -->
+    <div class="win" id="win-files" style="width:420px;height:420px;top:70px;left:100px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-files')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('files')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Files</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column"><div class="files-app" id="files-content" style="flex:1"></div></div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="win" id="win-contacts" style="width:320px;height:460px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-contacts')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('contacts')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Contacts</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column"><div class="contacts-app" id="contacts-content" style="flex:1"></div></div>
+    </div>
+
+    <!-- BROWSER -->
+    <div class="win" id="win-browser" style="width:520px;height:460px;top:70px;left:100px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-browser')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('browser')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Browser</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column">
+        <div class="browser-app">
+          <div class="browser-bookmarks">
+            <button class="browser-bm" onclick="browserGo('https://wikipedia.org')">📖 Wikipedia</button>
+            <button class="browser-bm" onclick="browserGo('https://github.com/ethanspadecreative')">💻 GitHub</button>
+            <button class="browser-bm" onclick="browserGo('https://boisstate.edu')">🎓 BSU</button>
+            <button class="browser-bm" onclick="browserGo('https://youtube.com')">▶ YouTube</button>
+          </div>
+          <div class="browser-bar">
+            <div class="browser-nav-btns">
+              <button class="browser-nav-btn" onclick="document.getElementById('browser-iframe').contentWindow.history.back()">‹</button>
+              <button class="browser-nav-btn" onclick="document.getElementById('browser-iframe').contentWindow.history.forward()">›</button>
+              <button class="browser-nav-btn" onclick="document.getElementById('browser-iframe').contentWindow.location.reload()">↻</button>
+            </div>
+            <input class="browser-url" id="browser-url" placeholder="Enter URL..." value="https://wikipedia.org" onkeydown="if(event.key==='Enter')browserGo(this.value)"/>
+            <button class="browser-go" onclick="browserGo(document.getElementById('browser-url').value)">Go</button>
+          </div>
+          <div class="browser-frame" style="flex:1"><iframe id="browser-iframe" src="https://wikipedia.org" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOCKS -->
+    <div class="win" id="win-stocks" style="width:360px;height:440px;top:70px;left:120px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-stocks')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('stocks')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Stocks</div>
+      </div>
+      <div class="win-body"><div class="stocks-app" id="stocks-content"></div></div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="win" id="win-habits" style="width:360px;height:460px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-habits')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('habits')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Habits</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column"><div class="habits-app" id="habits-content" style="flex:1"></div></div>
+    </div>
+
+    <!-- AI ASSISTANT -->
+    <div class="win" id="win-ai" style="width:400px;height:500px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-ai')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('ai')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Nova — AI Assistant</div>
+      </div>
+      <div class="win-body" style="height:calc(100% - 36px);display:flex;flex-direction:column">
+        <div class="ai-app" style="flex:1">
+          <div class="ai-messages" id="ai-messages"></div>
+          <div class="ai-input-row">
+            <input class="ai-input" id="ai-input" placeholder="Ask Nova anything..." onkeydown="if(event.key==='Enter')aiSend()"/>
+            <button class="ai-send" onclick="aiSend()">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORECAST -->
+    <div class="win" id="win-forecast" style="width:360px;height:500px;top:70px;left:110px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-forecast')">
+        <div class="win-btns"><button class="win-btn close" onclick="closeApp('forecast')"></button><button class="win-btn min"></button><button class="win-btn max"></button></div>
+        <div class="win-title">Forecast</div>
+      </div>
+      <div class="win-body"><div class="forecast-app" id="forecast-content"></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="win" id="win-settings" style="width:340px;height:400px;top:80px;left:130px">
+      <div class="win-titlebar" onmousedown="startDrag(event,'win-settings')">
+        <div class="win-btns">
+          <button class="win-btn close" onclick="closeApp('settings')"></button>
+          <button class="win-btn min"></button>
+          <button class="win-btn max"></button>
+        </div>
+        <div class="win-title">Settings</div>
+      </div>
+      <div class="win-body"><div class="settings-app" id="settings-content"></div></div>
+    </div>
+
+  </div><!-- end desktop-area -->
+
+  <!-- DOCK -->
+  <div class="dock-wrap">
+    <div class="dock">
+      <div class="dock-item" id="dock-finder" onclick="openApp('terminal')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#4cc2ff,#0a84ff)">💻</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-weather" onclick="openApp('weather')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#1c6ef3,#56b4f5)">🌤</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-calendar" onclick="openApp('calendar')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ff3b30,#ff6b6b)">📅</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-notes" onclick="openApp('notes')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ffcc00,#ff9500)">📝</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-todos" onclick="openApp('todos')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#30d158,#25a244)">✅</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-sleep" onclick="openApp('sleep')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6)">🌙</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-daily" onclick="openApp('daily')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ff9500,#ffcc00)">📖</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-mirror" onclick="openApp('mirror')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#5e5ce6,#bf5af2)">🪞</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-sep"></div>
+      <div class="dock-item" id="dock-maps" onclick="openApp('maps')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#30d158,#0a84ff)">🗺</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-camera" onclick="openApp('camera');startCamera()">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#48484a,#2c2c2e)">📷</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-clock" onclick="openApp('clock')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#1c1c1e,#48484a)">🕐</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-files" onclick="openApp('files')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#0a84ff,#5ac8fa)">📁</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-contacts" onclick="openApp('contacts')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#30d158,#25a244)">👤</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-sep"></div>
+      <div class="dock-item" id="dock-browser" onclick="openApp('browser')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#0a84ff,#5e5ce6)">🌐</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-stocks" onclick="openApp('stocks');loadStocks()">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#30d158,#25a244)">📈</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-habits" onclick="openApp('habits')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ff9500,#ff6b00)">🔥</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-ai" onclick="openApp('ai')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#bf5af2,#5e5ce6)">✨</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-forecast" onclick="openApp('forecast');loadForecast()">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#0a84ff,#56b4f5)">🌦</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-sep"></div>
+        <div class="dock-icon" style="background:linear-gradient(135deg,#ff2d55,#ff375f)">🎵</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-calculator" onclick="openApp('calculator')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#636366,#48484a)">🔢</div>
+        <div class="dock-dot"></div>
+      </div>
+      <div class="dock-item" id="dock-settings" onclick="openApp('settings')">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#636366,#8e8e93)">⚙️</div>
+        <div class="dock-dot"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end desktop -->
+
+<script>
+// ── DATA ───────────────────────────────────────────────────────────
+const WX_URL='https://api.open-meteo.com/v1/forecast?latitude=43.6099&longitude=-116.5597&current=temperature_2m,weathercode,windspeed_10m,relativehumidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FBoise&forecast_days=1';
+const WX_CODES={0:'Clear Sky',1:'Mainly Clear',2:'Partly Cloudy',3:'Overcast',45:'Fog',51:'Light Drizzle',61:'Light Rain',63:'Rain',65:'Heavy Rain',71:'Light Snow',73:'Snow',80:'Rain Showers',95:'Thunderstorm'};
+const VERSES=[
+  {v:"The steadfast love of the Lord never ceases; his mercies never come to an end; they are new every morning.",r:"Lamentations 3:22-23"},
+  {v:"I can do all things through him who strengthens me.",r:"Philippians 4:13"},
+  {v:"Trust in the Lord with all your heart, and do not lean on your own understanding.",r:"Proverbs 3:5"},
+  {v:"Be strong and courageous. Do not be frightened, for the Lord your God is with you.",r:"Joshua 1:9"},
+  {v:"They who wait for the Lord shall renew their strength; they shall mount up with wings like eagles.",r:"Isaiah 40:31"},
+  {v:"Commit your work to the Lord, and your plans will be established.",r:"Proverbs 16:3"},
+  {v:"For those who love God all things work together for good.",r:"Romans 8:28"},
+  {v:"Do not be anxious about anything, but in everything by prayer let your requests be made known to God.",r:"Philippians 4:6"},
+  {v:"Whatever you do, work heartily, as for the Lord and not for men.",r:"Colossians 3:23"},
+  {v:"Delight yourself in the Lord, and he will give you the desires of your heart.",r:"Psalm 37:4"},
+  {v:"The Lord is my shepherd; I shall not want.",r:"Psalm 23:1"},
+  {v:"For God so loved the world that he gave his only Son.",r:"John 3:16"},
+  {v:"Seek first the kingdom of God and his righteousness, and all these things will be added to you.",r:"Matthew 6:33"},
+  {v:"For I know the plans I have for you, declares the Lord, plans for welfare and not for evil.",r:"Jeremiah 29:11"},
+  {v:"Cast your burden on the Lord, and he will sustain you.",r:"Psalm 55:22"}
+];
+const CHALLENGES=[
+  {c:"Shoot a 60-second scene using only one fixed camera angle — no cuts.",t:"Force yourself to think about blocking and performance. Every second counts.",cat:"Filmmaking"},
+  {c:"Go outside and shoot 10 photos using only natural window light.",t:"Soft directional light creates cinematic shadows. Position subject at 45° to the source.",cat:"Photography"},
+  {c:"Cut raw footage to a song in a completely different genre than intended.",t:"Cutting serious footage to an upbeat track forces you to find new rhythm.",cat:"Editing"},
+  {c:"Design a minimalist movie poster using only two colors and one font.",t:"Constraint breeds creativity. Strip it to the single most iconic visual element.",cat:"Visual Design"},
+  {c:"Write the opening scene of a film set entirely in Nampa, Idaho.",t:"Great stories are rooted in specific places. Use real details from your environment.",cat:"Storytelling"},
+  {c:"Film a 30-second portrait of someone without them speaking.",t:"Use close-ups of hands, eyes, and environment. Let details do the talking.",cat:"Filmmaking"},
+  {c:"Golden hour only — shoot until the light is completely gone.",t:"Light quality changes every 2 minutes during golden hour. Work fast.",cat:"Photography"},
+  {c:"Write a 3-page script in a single room with two characters.",t:"If characters can't leave, tension must come from what they say and don't say.",cat:"Storytelling"}
+];
+const MUSIC_TRACKS=[
+  {title:"Interstellar Main Theme",artist:"Hans Zimmer",dur:"5:42"},
+  {title:"Time",artist:"Hans Zimmer",dur:"4:35"},
+  {title:"Experience",artist:"Ludovico Einaudi",dur:"5:13"},
+  {title:"Cornfield Chase",artist:"John Williams",dur:"2:18"},
+  {title:"First Steps",artist:"Hans Zimmer",dur:"4:10"},
+  {title:"A Beautiful Lie",artist:"30 Seconds to Mars",dur:"3:54"},
+  {title:"Arrival of the Birds",artist:"The Cinematic Orchestra",dur:"5:06"}
+];
+
+let wxData=null;
+let todos=[];
+let notes=[];
+let sleepData={bedtime:null,waketime:null,history:[]};
+let mirrorData={answers:[]};
+let calcExpr='';
+let calcResult='0';
+let currentNote=null;
+let calYear=new Date().getFullYear();
+let calMonth=new Date().getMonth();
+let playingTrack=0;
+let verseIdx=new Date().getDate()%VERSES.length;
+let challengeIdx=new Date().getDate()%CHALLENGES.length;
+
+try{todos=JSON.parse(localStorage.getItem('eos_todos')||'[]');}catch(e){}
+try{notes=JSON.parse(localStorage.getItem('eos_notes')||'[]');}catch(e){}
+try{sleepData=JSON.parse(localStorage.getItem('eos_sleep')||'{"bedtime":null,"waketime":null,"history":[]}');}catch(e){}
+try{mirrorData=JSON.parse(localStorage.getItem('eos_mirror')||'{"answers":[]}');}catch(e){}
+
+// ── BOOT ────────────────────────────────────────────────────────
+var bootMessages=['Loading kernel...','Initializing display...','Mounting file system...','Loading EthanOS...','Welcome back, Ethan.'];
+var bootProgress=0;
+var bootInterval=setInterval(function(){
+  bootProgress+=Math.random()*8+4;
+  if(bootProgress>100)bootProgress=100;
+  document.getElementById('boot-bar').style.width=bootProgress+'%';
+  var msgIdx=Math.floor(bootProgress/25);
+  if(msgIdx<bootMessages.length)document.getElementById('boot-text').textContent=bootMessages[msgIdx];
+  if(bootProgress>=100){
+    clearInterval(bootInterval);
+    setTimeout(function(){
+      document.getElementById('boot').classList.add('fade');
+      setTimeout(function(){
+        document.getElementById('boot').style.display='none';
+        document.getElementById('desktop').classList.add('visible');
+        initOS();
+      },800);
+    },400);
+  }
+},60);
+
+// ── INIT ────────────────────────────────────────────────────────
+function initOS(){
+  tick();
+  setInterval(tick,1000);
+  loadWeatherData();
+  renderCalApp();
+  renderTodosApp();
+  renderNotesApp();
+  renderSleepApp();
+  renderMirrorApp();
+  renderDailyApp();
+  renderCalcApp();
+  renderMusicApp();
+  renderSettingsApp();
+  renderClockApp();
+  renderFilesApp();
+  renderContactsApp();
+  renderStocksApp();
+  renderHabitsApp();
+  renderAiMessages();
+  initTerminal();
+  // Boot notifications
+  setTimeout(()=>showNotif('EthanOS','🌅','Good morning, Ethan. Ready to build something?'),1000);
+  setTimeout(()=>showNotif('Daily','📖','New verse and creative challenge available.'),2500);
+}
+
+// ── CLOCK ───────────────────────────────────────────────────────
+function tick(){
+  var now=new Date();
+  var t=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  var d=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('mb-time').textContent=t;
+  document.getElementById('mb-date').textContent=d;
+}
+
+// ── WINDOW MANAGEMENT ───────────────────────────────────────────
+var zTop=10;
+var appMap={terminal:'win-terminal',weather:'win-weather',notes:'win-notes',calendar:'win-calendar',daily:'win-daily',sleep:'win-sleep',mirror:'win-mirror',todos:'win-todos',calculator:'win-calculator',music:'win-music',settings:'win-settings',maps:'win-maps',camera:'win-camera',clock:'win-clock',files:'win-files',contacts:'win-contacts',browser:'win-browser',stocks:'win-stocks',habits:'win-habits',ai:'win-ai',forecast:'win-forecast'};
+var dockMap={terminal:'dock-finder',weather:'dock-weather',notes:'dock-notes',calendar:'dock-calendar',daily:'dock-daily',sleep:'dock-sleep',mirror:'dock-mirror',todos:'dock-todos',calculator:'dock-calculator',music:'dock-music',settings:'dock-settings',maps:'dock-maps',camera:'dock-camera',clock:'dock-clock',files:'dock-files',contacts:'dock-contacts',browser:'dock-browser',stocks:'dock-stocks',habits:'dock-habits',ai:'dock-ai',forecast:'dock-forecast'};
+
+function openApp(name){
+  var win=document.getElementById(appMap[name]);
+  if(!win)return;
+  win.classList.add('open');
+  win.style.zIndex=++zTop;
+  var dock=document.getElementById(dockMap[name]);
+  if(dock)dock.classList.add('open');
+  document.getElementById('mb-app').textContent=name.charAt(0).toUpperCase()+name.slice(1);
+  // Center on mobile
+  if(window.innerWidth<600){
+    win.style.left='8px';
+    win.style.top='36px';
+    win.style.width=(window.innerWidth-16)+'px';
+    win.style.height=(window.innerHeight-120)+'px';
+  }
+}
+function closeApp(name){
+  var win=document.getElementById(appMap[name]);
+  if(win)win.classList.remove('open');
+  var dock=document.getElementById(dockMap[name]);
+  if(dock)dock.classList.remove('open');
+}
+
+// ── DRAG ────────────────────────────────────────────────────────
+var dragging=null,dragOX=0,dragOY=0;
+function startDrag(e,winId){
+  if(window.innerWidth<600)return;
+  dragging=document.getElementById(winId);
+  dragging.style.zIndex=++zTop;
+  dragOX=e.clientX-dragging.offsetLeft;
+  dragOY=e.clientY-dragging.offsetTop;
+  document.addEventListener('mousemove',onDrag);
+  document.addEventListener('mouseup',stopDrag);
+}
+function onDrag(e){
+  if(!dragging)return;
+  dragging.style.left=Math.max(0,e.clientX-dragOX)+'px';
+  dragging.style.top=Math.max(28,e.clientY-dragOY)+'px';
+}
+function stopDrag(){dragging=null;document.removeEventListener('mousemove',onDrag);document.removeEventListener('mouseup',stopDrag);}
+
+// ── WEATHER ─────────────────────────────────────────────────────
+async function loadWeatherData(){
+  try{
+    var d=await fetch(WX_URL).then(r=>r.json());
+    wxData=d;
+    var c=d.current,dy=d.daily;
+    var temp=Math.round(c.temperature_2m);
+    var desc=WX_CODES[c.weathercode]||'Clear';
+    document.getElementById('mb-weather').textContent=temp+'°F';
+    document.getElementById('wx-app-content').innerHTML=
+      '<div class="wx-app">'+
+      '<div class="wx-hero">'+
+      '<div class="wx-city">Nampa, Idaho</div>'+
+      '<div class="wx-big-temp">'+temp+'°</div>'+
+      '<div class="wx-cond">'+desc+'</div>'+
+      '<div class="wx-range">H:'+Math.round(dy.temperature_2m_max[0])+'° L:'+Math.round(dy.temperature_2m_min[0])+'°</div>'+
+      '</div>'+
+      '<div class="wx-grid">'+
+      '<div class="wx-tile"><div class="wx-tile-label">Humidity</div><div class="wx-tile-val">'+c.relativehumidity_2m+'%</div></div>'+
+      '<div class="wx-tile"><div class="wx-tile-label">Wind</div><div class="wx-tile-val">'+Math.round(c.windspeed_10m)+'</div><div class="wx-tile-sub">mph</div></div>'+
+      '<div class="wx-tile"><div class="wx-tile-label">Rain</div><div class="wx-tile-val">'+dy.precipitation_probability_max[0]+'%</div></div>'+
+      '<div class="wx-tile"><div class="wx-tile-label">High</div><div class="wx-tile-val">'+Math.round(dy.temperature_2m_max[0])+'°</div></div>'+
+      '</div></div>';
+  }catch(e){
+    document.getElementById('wx-app-content').innerHTML='<div style="color:var(--t3);font-size:13px">Could not load weather.</div>';
+  }
+}
+
+// ── TERMINAL ────────────────────────────────────────────────────
+var termHistory=[],termHIdx=-1;
+function initTerminal(){
+  termPrint('sys','EthanOS Terminal v1.0');
+  termPrint('sys','Type "help" for available commands.');
+  termPrint('out','');
+}
+function termPrint(type,text){
+  var out=document.getElementById('term-output');
+  var line=document.createElement('div');
+  line.className='term-line '+type;
+  line.textContent=text;
+  out.appendChild(line);
+  out.scrollTop=out.scrollHeight;
+}
+function termKeydown(e){
+  var input=document.getElementById('term-input');
+  if(e.key==='Enter'){
+    var cmd=input.value.trim();
+    if(!cmd)return;
+    termHistory.unshift(cmd);termHIdx=-1;
+    termPrint('cmd','ethan@ethanos ~ % '+cmd);
+    input.value='';
+    processCmd(cmd.toLowerCase());
+  }else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    if(termHIdx<termHistory.length-1){termHIdx++;input.value=termHistory[termHIdx];}
+  }else if(e.key==='ArrowDown'){
+    e.preventDefault();
+    if(termHIdx>0){termHIdx--;input.value=termHistory[termHIdx];}else{termHIdx=-1;input.value='';}
+  }
+}
+function processCmd(cmd){
+  var parts=cmd.split(' ');
+  var base=parts[0];
+  if(base==='help'){
+    termPrint('out','Available commands:');
+    termPrint('out','  whoami        — who you are');
+    termPrint('out','  date          — current date and time');
+    termPrint('out','  weather       — current weather');
+    termPrint('out','  todo list     — show your tasks');
+    termPrint('out','  todo add <x>  — add a task');
+    termPrint('out','  sleep status  — sleep stats');
+    termPrint('out','  verse         — today\'s verse');
+    termPrint('out','  challenge     — today\'s challenge');
+    termPrint('out','  clear         — clear terminal');
+    termPrint('out','  open <app>    — open an app');
+    termPrint('out','  uptime        — system info');
+    termPrint('out','  echo <text>   — print text');
+  }else if(base==='whoami'){
+    termPrint('out','Ethan Spade');
+    termPrint('out','BSU — Innovation & Design');
+    termPrint('out','Filmmaker. Photographer. Creator.');
+    termPrint('out','First in the family. Building something real.');
+  }else if(base==='date'){
+    termPrint('out',new Date().toString());
+  }else if(base==='weather'){
+    if(wxData){var c=wxData.current;termPrint('out','Nampa, ID: '+Math.round(c.temperature_2m)+'°F — '+(WX_CODES[c.weathercode]||'Clear'));}
+    else termPrint('out','Weather data not loaded yet.');
+  }else if(base==='clear'){
+    document.getElementById('term-output').innerHTML='';
+  }else if(base==='todo'){
+    if(parts[1]==='list'){
+      if(!todos.length){termPrint('out','No tasks.');}
+      else todos.forEach((t,i)=>termPrint('out','  ['+(t.done?'x':' ')+'] '+i+'. '+t.text));
+    }else if(parts[1]==='add'&&parts.length>2){
+      var task=parts.slice(2).join(' ');
+      todos.push({text:task,done:false});
+      localStorage.setItem('eos_todos',JSON.stringify(todos));
+      renderTodosApp();
+      termPrint('out','Added: '+task);
+    }else termPrint('out','Usage: todo list | todo add <task>');
+  }else if(base==='sleep'){
+    var allDurs=sleepData.history.map(n=>n.duration).filter(Boolean);
+    var avg=allDurs.length?allDurs.reduce((a,b)=>a+b,0)/allDurs.length:null;
+    termPrint('out','Sleep logs: '+sleepData.history.length+' nights');
+    if(avg)termPrint('out','Average: '+avg.toFixed(1)+'h per night');
+    else termPrint('out','No sleep data yet. Log from the Sleep app.');
+  }else if(base==='verse'){
+    var v=VERSES[verseIdx%VERSES.length];
+    termPrint('out','"'+v.v+'"');
+    termPrint('out','— '+v.r);
+  }else if(base==='challenge'){
+    var ch=CHALLENGES[challengeIdx%CHALLENGES.length];
+    termPrint('out',ch.c);
+    termPrint('warn','Tip: '+ch.t);
+  }else if(base==='open'){
+    var appName=parts[1];
+    if(appMap[appName]){openApp(appName);termPrint('out','Opening '+appName+'...');}
+    else termPrint('err','Unknown app: '+appName+'. Try: terminal, weather, notes, calendar, daily, sleep, mirror, todos, calculator, music, settings');
+  }else if(base==='uptime'){
+    termPrint('out','EthanOS — running smoothly');
+    termPrint('out','Tasks open: '+todos.filter(t=>!t.done).length);
+    termPrint('out','Mirror entries: '+mirrorData.answers.length+'/30');
+    termPrint('out','Sleep logs: '+sleepData.history.length+' nights');
+  }else if(base==='echo'){
+    termPrint('out',parts.slice(1).join(' '));
+  }else if(cmd==='ls'||cmd==='ls -la'){
+    termPrint('out','Applications/  Documents/  Desktop/  Downloads/');
+  }else if(cmd==='pwd'){
+    termPrint('out','/Users/ethan');
+  }else{
+    termPrint('err','Command not found: '+base+'. Type "help" for commands.');
+  }
+}
+
+// ── CALENDAR ────────────────────────────────────────────────────
+function renderCalApp(){
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var today=new Date();
+  var firstDay=new Date(calYear,calMonth,1).getDay();
+  var daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  var html='<div class="cal-app">';
+  html+='<div class="cal-header"><div class="cal-month">'+months[calMonth]+' '+calYear+'</div>';
+  html+='<div class="cal-nav"><button onclick="calNav(-1)">‹</button><button onclick="calNav(1)">›</button></div></div>';
+  html+='<div class="cal-grid">';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>html+='<div class="cal-day-name">'+d+'</div>');
+  for(var i=0;i<firstDay;i++)html+='<div class="cal-day other-month"></div>';
+  for(var d=1;d<=daysInMonth;d++){
+    var isToday=d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    html+='<div class="cal-day'+(isToday?' today':'')+'">'+d+'</div>';
+  }
+  html+='</div></div>';
+  document.getElementById('cal-app-content').innerHTML=html;
+}
+function calNav(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;}renderCalApp();}
+
+// ── NOTES ────────────────────────────────────────────────────────
+function renderNotesApp(){
+  var el=document.getElementById('notes-body');
+  if(currentNote!==null){
+    var n=notes[currentNote]||{title:'',body:''};
+    el.innerHTML='<div class="note-editor" style="height:100%">'+
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'+
+      '<button onclick="currentNote=null;renderNotesApp()" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:13px">← Back</button>'+
+      '</div>'+
+      '<input class="note-editor-title" id="note-title-input" value="'+escHtml(n.title||'')+'" placeholder="Title" oninput="saveCurrentNote()"/>'+
+      '<textarea class="note-editor-body" id="note-body-input" placeholder="Start writing..." oninput="saveCurrentNote()">'+escHtml(n.body||'')+'</textarea>'+
+      '</div>';
+    document.getElementById('notes-win-title').textContent=n.title||'New Note';
+    return;
+  }
+  document.getElementById('notes-win-title').textContent='Notes';
+  var html='<div class="notes-list" style="height:100%">'+
+    '<div class="notes-toolbar">'+
+    '<input placeholder="Search notes..." oninput="filterNotes(this.value)" style="background:var(--surf2);border:none;border-radius:8px;padding:8px 12px;color:var(--t1);font-size:13px;outline:none;flex:1"/>'+
+    '<button onclick="newNote()" style="background:var(--blue);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-size:13px;cursor:pointer">+ New</button>'+
+    '</div>'+
+    '<div style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:6px">';
+  if(!notes.length)html+='<div style="color:var(--t3);font-size:13px;padding:16px 0">No notes yet. Tap + New to start.</div>';
+  notes.forEach((n,i)=>{
+    html+='<div class="note-item" onclick="openNote('+i+')">'+
+      '<button class="note-del" onclick="event.stopPropagation();deleteNote('+i+')">×</button>'+
+      '<div class="note-title">'+escHtml(n.title||'Untitled')+'</div>'+
+      '<div class="note-preview">'+escHtml((n.body||'').slice(0,80))+'</div>'+
+      '<div class="note-date">'+new Date(n.updated||Date.now()).toLocaleDateString()+'</div>'+
+      '</div>';
+  });
+  html+='</div></div>';
+  el.innerHTML=html;
+}
+function newNote(){notes.unshift({title:'',body:'',updated:Date.now()});localStorage.setItem('eos_notes',JSON.stringify(notes));currentNote=0;renderNotesApp();}
+function openNote(i){currentNote=i;renderNotesApp();}
+function deleteNote(i){notes.splice(i,1);localStorage.setItem('eos_notes',JSON.stringify(notes));renderNotesApp();}
+function saveCurrentNote(){
+  if(currentNote===null)return;
+  var t=document.getElementById('note-title-input');
+  var b=document.getElementById('note-body-input');
+  if(!t||!b)return;
+  notes[currentNote]={title:t.value,body:b.value,updated:Date.now()};
+  localStorage.setItem('eos_notes',JSON.stringify(notes));
+}
+function filterNotes(q){
+  var items=document.querySelectorAll('.note-item');
+  items.forEach(function(el){el.style.display=el.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── TODOS ────────────────────────────────────────────────────────
+function renderTodosApp(){
+  var el=document.getElementById('todos-content');
+  if(!el)return;
+  var html='<div class="todos-app" style="flex:1;display:flex;flex-direction:column;height:100%;gap:10px">'+
+    '<div class="todos-add">'+
+    '<input id="eos-todo-input" placeholder="Add a reminder..." autocomplete="off" onkeydown="if(event.key===\'Enter\')eosTodoAdd()"/>'+
+    '<button onclick="eosTodoAdd()">Add</button></div>'+
+    '<div class="todos-list">';
+  if(!todos.length)html+='<div style="color:var(--t3);font-size:13px;padding:8px 0">No reminders. You\'re all caught up!</div>';
+  todos.forEach(function(t,i){
+    html+='<div class="todo-row">'+
+      '<div class="todo-check'+(t.done?' done':'')+'" onclick="eosTodoToggle('+i+')"></div>'+
+      '<div class="todo-text'+(t.done?' done':'')+'">'+escHtml(t.text)+'</div>'+
+      '<button class="todo-del" onclick="eosTodoDel('+i+')">×</button></div>';
+  });
+  html+='</div>';
+  var done=todos.filter(t=>t.done).length;
+  if(done>0)html+='<button class="todos-clear" onclick="eosTodoClearDone()">Clear '+done+' completed</button>';
+  html+='</div>';
+  el.innerHTML=html;
+}
+function eosTodoAdd(){var inp=document.getElementById('eos-todo-input');var v=inp?inp.value.trim():'';if(!v)return;todos.push({text:v,done:false});inp.value='';localStorage.setItem('eos_todos',JSON.stringify(todos));renderTodosApp();}
+function eosTodoToggle(i){todos[i].done=!todos[i].done;localStorage.setItem('eos_todos',JSON.stringify(todos));renderTodosApp();}
+function eosTodoDel(i){todos.splice(i,1);localStorage.setItem('eos_todos',JSON.stringify(todos));renderTodosApp();}
+function eosTodoClearDone(){todos=todos.filter(t=>!t.done);localStorage.setItem('eos_todos',JSON.stringify(todos));renderTodosApp();}
+
+// ── SLEEP ────────────────────────────────────────────────────────
+function fmtSleepTime(iso){if(!iso)return'Tap to log';return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
+function getSleepDur(bed,wake){if(!bed||!wake)return null;var d=(new Date(wake)-new Date(bed))/3600000;return d>0&&d<24?d:null;}
+function fmtH(h){if(h===null)return'—';var hrs=Math.floor(h),mins=Math.round((h-hrs)*60);return mins>0?hrs+'h '+mins+'m':hrs+'h';}
+function renderSleepApp(){
+  var el=document.getElementById('sleep-app-content');if(!el)return;
+  var dur=getSleepDur(sleepData.bedtime,sleepData.waketime);
+  var allD=sleepData.history.map(n=>n.duration).filter(Boolean);
+  var avg=allD.length?allD.reduce((a,b)=>a+b,0)/allD.length:null;
+  var best=allD.length?Math.max(...allD):null;
+  var days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  var weekE=[];
+  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var key=d.toLocaleDateString('en-CA');var entry=sleepData.history.find(h=>h.date===key);weekE.push({day:days[d.getDay()],dur:entry?entry.duration:null,isToday:i===0});}
+  var maxD=Math.max(...weekE.map(e=>e.dur||0),8);
+  el.innerHTML=
+    '<div class="sleep-hero">'+
+    '<div class="sleep-stat-box"><div class="sleep-stat-val">'+fmtH(dur)+'</div><div class="sleep-stat-lbl">Last Night</div></div>'+
+    '<div class="sleep-stat-box"><div class="sleep-stat-val">'+fmtH(avg)+'</div><div class="sleep-stat-lbl">Average</div></div>'+
+    '<div class="sleep-stat-box"><div class="sleep-stat-val">'+fmtH(best)+'</div><div class="sleep-stat-lbl">Best</div></div>'+
+    '</div>'+
+    '<div class="sleep-btns-row">'+
+    '<button class="sleep-log-btn'+(sleepData.bedtime?' active':'')+'" onclick="logBed()"><div class="sleep-log-icon">🌙</div><span class="sleep-log-label">Bedtime</span><div class="sleep-log-time">'+fmtSleepTime(sleepData.bedtime)+'</div></button>'+
+    '<button class="sleep-log-btn'+(sleepData.waketime?' active':'')+'" onclick="logWake()"><div class="sleep-log-icon">☀️</div><span class="sleep-log-label">Wake Up</span><div class="sleep-log-time">'+fmtSleepTime(sleepData.waketime)+'</div></button>'+
+    '</div>'+
+    '<div class="sleep-chart"><div class="sleep-chart-title">This Week</div>'+
+    '<div class="sleep-bars-row">'+
+    weekE.map(function(e){return'<div class="sleep-bar-col"><div class="sleep-bar-fill'+(e.isToday?' today-bar':'')+'" style="height:'+( e.dur?Math.max(6,Math.round(e.dur/maxD*100))+'%':'6%')+';opacity:'+(e.dur?1:0.2)+'"></div><div class="sleep-bar-day">'+e.day+'</div></div>';}).join('')+
+    '</div></div>';
+}
+function logBed(){sleepData.bedtime=new Date().toISOString();sleepData.waketime=null;localStorage.setItem('eos_sleep',JSON.stringify(sleepData));renderSleepApp();}
+function logWake(){
+  if(!sleepData.bedtime)sleepData.bedtime=new Date(Date.now()-8*3600000).toISOString();
+  sleepData.waketime=new Date().toISOString();
+  var dur=getSleepDur(sleepData.bedtime,sleepData.waketime);
+  if(dur){var date=new Date().toLocaleDateString('en-CA');sleepData.history=sleepData.history.filter(h=>h.date!==date);sleepData.history.push({date,duration:dur});}
+  localStorage.setItem('eos_sleep',JSON.stringify(sleepData));renderSleepApp();
+}
+
+// ── MIRROR ───────────────────────────────────────────────────────
+function getMirrorQ(){var doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);return['What is one thing you are pretending not to know right now?','If your closest friend described you honestly today, what would they say?','What would you do differently if no one was watching or judging?','What are you most afraid of wanting?','Who have you been lately — and is that who you want to be?','What is one thing you keep almost doing but haven\'t?','What story are you telling yourself that might not be true?','What would Future Ethan — five years from now — want you to do today?','What do you need that you haven\'t asked for?','Where are you playing small right now?','What conversation have you been putting off?','If you weren\'t afraid of failing, what would you start tomorrow?','What are you grateful for that you never say out loud?','What do you want your creative work to say about you in ten years?'][doy%14];}
+function renderMirrorApp(showArchive){
+  var el=document.getElementById('mirror-content');if(!el)return;
+  var today=new Date().toLocaleDateString('en-CA');
+  var todayAns=mirrorData.answers.find(a=>a.date===today);
+  var q=getMirrorQ(),count=mirrorData.answers.length;
+  if(showArchive){
+    var sorted=[...mirrorData.answers].sort((a,b)=>new Date(b.date)-new Date(a.date));
+    el.innerHTML='<button onclick="renderMirrorApp()" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:13px;margin-bottom:12px">← Back</button>'+
+      '<div class="mirror-archive-list">'+
+      (sorted.length?sorted.map(a=>'<div class="mirror-entry"><div class="mirror-entry-date">'+new Date(a.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'</div><div class="mirror-entry-q">'+a.question+'</div><div class="mirror-entry-a">'+escHtml(a.answer)+'</div></div>').join(''):'<div style="color:var(--t3);font-size:13px">No entries yet.</div>')+
+      '</div>';
+    return;
+  }
+  var html='<div class="mirror-q">'+q+'</div>';
+  if(todayAns){
+    html+='<div class="mirror-answered">"'+escHtml(todayAns.answer)+'"</div>';
+  }else{
+    html+='<textarea class="mirror-ta" id="mirror-ta" placeholder="Answer honestly. No one else reads this."></textarea>'+
+      '<button class="mirror-save" onclick="saveMirrorAnswer()">Save →</button>';
+  }
+  html+='<div class="mirror-count">Day '+count+' / 30 '+( count>=30?'— <span style="color:var(--blue)">Archive unlocked!</span>':'')+' &nbsp; <button onclick="renderMirrorApp(true)" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:12px">View Archive →</button></div>';
+  el.innerHTML=html;
+}
+function saveMirrorAnswer(){var ta=document.getElementById('mirror-ta');if(!ta||!ta.value.trim())return;var today=new Date().toLocaleDateString('en-CA');mirrorData.answers=mirrorData.answers.filter(a=>a.date!==today);mirrorData.answers.push({date:today,question:getMirrorQ(),answer:ta.value.trim()});localStorage.setItem('eos_mirror',JSON.stringify(mirrorData));renderMirrorApp();}
+
+// ── DAILY ────────────────────────────────────────────────────────
+function renderDailyApp(){
+  var el=document.getElementById('daily-content');if(!el)return;
+  var v=VERSES[verseIdx%VERSES.length];
+  var c=CHALLENGES[challengeIdx%CHALLENGES.length];
+  el.innerHTML=
+    '<div class="daily-section">'+
+    '<div class="daily-section-label">Verse of the Day — ESV</div>'+
+    '<div class="daily-verse">"'+v.v+'"</div>'+
+    '<div class="daily-ref">'+v.r+'</div>'+
+    '<div class="daily-nav"><button onclick="verseIdx++;renderDailyApp()">Next verse →</button></div>'+
+    '</div>'+
+    '<div class="daily-section">'+
+    '<div class="daily-section-label">Creative Challenge</div>'+
+    '<div class="daily-challenge">'+c.c+'</div>'+
+    '<div class="daily-tip">'+c.t+'</div>'+
+    '<div class="daily-tag">'+c.cat+'</div>'+
+    '<div class="daily-nav"><button onclick="challengeIdx++;renderDailyApp()">Next challenge →</button></div>'+
+    '</div>';
+}
+
+// ── CALCULATOR ───────────────────────────────────────────────────
+function renderCalcApp(){
+  var el=document.getElementById('calc-content');if(!el)return;
+  el.innerHTML=
+    '<div class="calc-display">'+
+    '<div class="calc-expr" id="calc-expr"></div>'+
+    '<div class="calc-result" id="calc-result">0</div>'+
+    '</div>'+
+    '<div class="calc-grid">'+
+    '<button class="calc-btn fn" onclick="calcFn(\'AC\')">AC</button>'+
+    '<button class="calc-btn fn" onclick="calcFn(\'±\')">±</button>'+
+    '<button class="calc-btn fn" onclick="calcFn(\'%\')">%</button>'+
+    '<button class="calc-btn op" onclick="calcFn(\'/\')">÷</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'7\')">7</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'8\')">8</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'9\')">9</button>'+
+    '<button class="calc-btn op" onclick="calcFn(\'*\')">×</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'4\')">4</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'5\')">5</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'6\')">6</button>'+
+    '<button class="calc-btn op" onclick="calcFn(\'-\')">−</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'1\')">1</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'2\')">2</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'3\')">3</button>'+
+    '<button class="calc-btn op" onclick="calcFn(\'+\')">+</button>'+
+    '<button class="calc-btn num zero" onclick="calcNum(\'0\')">0</button>'+
+    '<button class="calc-btn num" onclick="calcNum(\'.\')">.</button>'+
+    '<button class="calc-btn eq" onclick="calcFn(\'=\')">=</button>'+
+    '</div>';
+}
+function calcNum(n){
+  if(calcResult==='0'&&n!=='.')calcResult=n;
+  else if(calcResult==='Error')calcResult=n;
+  else calcResult+=n;
+  document.getElementById('calc-result').textContent=calcResult;
+}
+function calcFn(fn){
+  if(fn==='AC'){calcExpr='';calcResult='0';document.getElementById('calc-expr').textContent='';document.getElementById('calc-result').textContent='0';}
+  else if(fn==='±'){calcResult=(parseFloat(calcResult)*-1).toString();document.getElementById('calc-result').textContent=calcResult;}
+  else if(fn==='%'){calcResult=(parseFloat(calcResult)/100).toString();document.getElementById('calc-result').textContent=calcResult;}
+  else if(fn==='='){
+    try{
+      calcExpr+=calcResult;
+      document.getElementById('calc-expr').textContent=calcExpr;
+      var res=Function('"use strict";return ('+calcExpr+')')();
+      calcResult=parseFloat(res.toFixed(10)).toString();
+      document.getElementById('calc-result').textContent=calcResult;
+      calcExpr='';
+    }catch(e){calcResult='Error';document.getElementById('calc-result').textContent='Error';}
+  }else{
+    calcExpr+=calcResult+fn;
+    document.getElementById('calc-expr').textContent=calcExpr;
+    calcResult='0';
+  }
+}
+
+// ── MUSIC ─────────────────────────────────────────────────────────
+function renderMusicApp(){
+  var el=document.getElementById('music-content');if(!el)return;
+  var t=MUSIC_TRACKS[playingTrack];
+  el.innerHTML=
+    '<div class="music-app">'+
+    '<div class="music-art">🎵</div>'+
+    '<div class="music-title">'+t.title+'</div>'+
+    '<div class="music-artist">'+t.artist+'</div>'+
+    '<div class="music-progress">'+
+    '<div class="music-bar"><div class="music-fill"></div></div>'+
+    '<div class="music-times"><span class="music-time">1:23</span><span class="music-time">'+t.dur+'</span></div>'+
+    '</div>'+
+    '<div class="music-controls">'+
+    '<button class="music-btn" onclick="musicPrev()">⏮</button>'+
+    '<button class="music-btn play">⏸</button>'+
+    '<button class="music-btn" onclick="musicNext()">⏭</button>'+
+    '</div>'+
+    '<div class="music-list">'+
+    MUSIC_TRACKS.map(function(tr,i){return'<div class="music-track'+(i===playingTrack?' playing':'')+'" onclick="playingTrack='+i+';renderMusicApp()"><div class="music-track-num">'+(i===playingTrack?'▶':i+1)+'</div><div class="music-track-info"><div class="music-track-title">'+tr.title+'</div><div class="music-track-artist">'+tr.artist+'</div></div><div class="music-track-dur">'+tr.dur+'</div></div>';}).join('')+
+    '</div></div>';
+}
+function musicNext(){playingTrack=(playingTrack+1)%MUSIC_TRACKS.length;renderMusicApp();}
+function musicPrev(){playingTrack=(playingTrack-1+MUSIC_TRACKS.length)%MUSIC_TRACKS.length;renderMusicApp();}
+
+// ── SETTINGS ─────────────────────────────────────────────────────
+var settings={notifications:true,animations:true,darkMode:true,sounds:false};
+try{settings=JSON.parse(localStorage.getItem('eos_settings')||JSON.stringify(settings));}catch(e){}
+function renderSettingsApp(){
+  var el=document.getElementById('settings-content');if(!el)return;
+  el.innerHTML=
+    '<div class="settings-section-title">EthanOS</div>'+
+    '<div class="settings-section">'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Notifications</div><div class="settings-sub">App alerts and reminders</div></div><div class="toggle'+(settings.notifications?' on':'')+'" onclick="toggleSetting(\'notifications\')"></div></div>'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Animations</div><div class="settings-sub">Window effects and transitions</div></div><div class="toggle'+(settings.animations?' on':'')+'" onclick="toggleSetting(\'animations\')"></div></div>'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Dark Mode</div><div class="settings-sub">System appearance</div></div><div class="toggle on" onclick="void(0)"></div></div>'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Sounds</div><div class="settings-sub">UI sound effects</div></div><div class="toggle'+(settings.sounds?' on':'')+'" onclick="toggleSetting(\'sounds\')"></div></div>'+
+    '</div>'+
+    '<div class="settings-section-title">Account</div>'+
+    '<div class="settings-section">'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Ethan Spade</div><div class="settings-sub">ethanspade@u.boisestate.edu</div></div></div>'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">BSU — Innovation & Design</div><div class="settings-sub">Class of 2027</div></div></div>'+
+    '</div>'+
+    '<div class="settings-section-title">Storage</div>'+
+    '<div class="settings-section">'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Notes</div><div class="settings-sub">'+notes.length+' notes saved</div></div></div>'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Reminders</div><div class="settings-sub">'+todos.length+' items</div></div></div>'+
+    '<div class="settings-row"><div class="settings-row-l"><div class="settings-label">Mirror</div><div class="settings-sub">'+mirrorData.answers.length+' entries</div></div></div>'+
+    '</div>';
+}
+function toggleSetting(key){settings[key]=!settings[key];localStorage.setItem('eos_settings',JSON.stringify(settings));renderSettingsApp();}
+
+// ── MAPS ─────────────────────────────────────────────────────────
+function mapsSearch(){
+  var q=document.getElementById('maps-input').value.trim();
+  if(!q)return;
+  document.getElementById('maps-iframe').src='https://www.openstreetmap.org/export/embed.html?bbox=-116.65%2C43.55%2C-116.45%2C43.67&layer=mapnik&marker=43.6099%2C-116.5597&query='+encodeURIComponent(q);
+}
+
+// ── CAMERA ───────────────────────────────────────────────────────
+var cameraStream=null,cameraFacing='user',currentFilter='none',savedPhotos=[];
+async function startCamera(){
+  try{
+    if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacing},audio:false});
+    var v=document.getElementById('camera-video');
+    if(v){v.srcObject=cameraStream;v.style.filter=currentFilter==='none'?'':currentFilter;}
+  }catch(e){console.log('Camera error:',e);}
+}
+function stopCamera(){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+function switchCamera(){cameraFacing=cameraFacing==='user'?'environment':'user';startCamera();}
+function setFilter(filter,btn){
+  currentFilter=filter;
+  var v=document.getElementById('camera-video');
+  if(v)v.style.filter=filter==='none'?'':filter;
+  document.querySelectorAll('.camera-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function takePhoto(){
+  var v=document.getElementById('camera-video');
+  var c=document.getElementById('camera-canvas');
+  if(!v||!c||!v.videoWidth)return;
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  var ctx=c.getContext('2d');
+  if(currentFilter!=='none')ctx.filter=currentFilter;
+  ctx.drawImage(v,0,0);
+  var dataUrl=c.toDataURL('image/jpeg',0.85);
+  savedPhotos.unshift(dataUrl);
+  if(savedPhotos.length>9)savedPhotos.pop();
+  renderCameraPhotos();
+  // Flash effect
+  var flash=document.createElement('div');
+  flash.style.cssText='position:absolute;inset:0;background:#fff;opacity:0.8;pointer-events:none;transition:opacity 0.3s;border-radius:12px';
+  document.querySelector('.camera-view').appendChild(flash);
+  setTimeout(()=>{flash.style.opacity='0';setTimeout(()=>flash.remove(),300);},50);
+}
+function renderCameraPhotos(){
+  var grid=document.getElementById('camera-photos');
+  var thumb=document.getElementById('camera-last-thumb');
+  if(!grid)return;
+  if(savedPhotos.length&&thumb)thumb.innerHTML='<img src="'+savedPhotos[0]+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px"/>';
+  grid.innerHTML=savedPhotos.map(p=>'<div class="camera-saved-photo"><img src="'+p+'"/></div>').join('');
+}
+
+// ── CLOCK ─────────────────────────────────────────────────────────
+var clockTab='world',swRunning=false,swStart=0,swElapsed=0,swLaps=[],swInterval=null;
+var timerH=0,timerM=0,timerS=0,timerRunning=false,timerInterval=null,timerTotal=0,timerRemaining=0;
+var worldClocks=[
+  {city:'Nampa, ID',tz:'America/Boise'},
+  {city:'New York',tz:'America/New_York'},
+  {city:'London',tz:'Europe/London'},
+  {city:'Tokyo',tz:'Asia/Tokyo'},
+  {city:'Sydney',tz:'Australia/Sydney'},
+  {city:'Dubai',tz:'Asia/Dubai'}
+];
+function renderClockApp(){
+  var el=document.getElementById('clock-app-content');if(!el)return;
+  var html='<div class="clock-tabs">';
+  ['world','stopwatch','timer'].forEach(t=>html+='<button class="clock-tab'+(clockTab===t?' active':'')+'" onclick="clockTab=\''+t+'\';renderClockApp()">'+t.charAt(0).toUpperCase()+t.slice(1)+'</button>');
+  html+='</div>';
+  if(clockTab==='world'){
+    html+='<div class="world-clock-list">';
+    worldClocks.forEach(c=>{
+      var d=new Date().toLocaleString('en-US',{timeZone:c.tz,hour:'numeric',minute:'2-digit',hour12:true});
+      var parts=d.split(' ');var time=parts[0],ampm=parts[1]||'';
+      html+='<div class="wc-row"><div><div class="wc-city">'+c.city+'</div></div><div style="display:flex;align-items:baseline;gap:4px"><span class="wc-time">'+time+'</span><span class="wc-ampm">'+ampm+'</span></div></div>';
+    });
+    html+='</div>';
+    setTimeout(()=>{if(clockTab==='world')renderClockApp();},10000);
+  }else if(clockTab==='stopwatch'){
+    var disp=swElapsed;if(swRunning)disp=swElapsed+(Date.now()-swStart);
+    var ms=disp%1000,s=Math.floor(disp/1000)%60,m=Math.floor(disp/60000)%60,h=Math.floor(disp/3600000);
+    var fmt=(h?pad(h)+':':'')+pad(m)+':'+pad(s);
+    html+='<div class="sw-display"><div class="sw-time">'+fmt+'<span class="sw-ms">.'+pad(Math.floor(ms/10))+'</span></div></div>';
+    html+='<div class="sw-controls">';
+    html+='<button class="sw-btn reset" onclick="swReset()">Reset</button>';
+    html+='<button class="sw-btn '+(swRunning?'stop':'start')+'" onclick="swToggle()">'+(swRunning?'Stop':'Start')+'</button>';
+    html+='<button class="sw-btn reset" onclick="swLap()">Lap</button>';
+    html+='</div>';
+    if(swLaps.length){html+='<div class="sw-laps">';swLaps.slice().reverse().forEach((l,i)=>html+='<div class="sw-lap"><span>Lap '+(swLaps.length-i)+'</span><span>'+l+'</span></div>');html+='</div>';}
+  }else if(clockTab==='timer'){
+    var rem=timerRunning?timerRemaining:timerTotal;
+    var ts=Math.ceil(rem/1000),th=Math.floor(ts/3600),tm=Math.floor((ts%3600)/60),tsec=ts%60;
+    html+='<div class="timer-display"><div class="timer-time">'+pad(th)+':'+pad(tm)+':'+pad(tsec)+'</div></div>';
+    html+='<div class="timer-inputs">';
+    html+='<div class="timer-input-box"><div class="timer-input-val" id="th-val">'+pad(timerH)+'</div><div class="timer-input-lbl">Hours</div><div class="timer-input-adj"><button class="timer-adj-btn" onclick="timerAdj(\'h\',1)">+</button><button class="timer-adj-btn" onclick="timerAdj(\'h\',-1)">−</button></div></div>';
+    html+='<div class="timer-input-box"><div class="timer-input-val" id="tm-val">'+pad(timerM)+'</div><div class="timer-input-lbl">Min</div><div class="timer-input-adj"><button class="timer-adj-btn" onclick="timerAdj(\'m\',1)">+</button><button class="timer-adj-btn" onclick="timerAdj(\'m\',-1)">−</button></div></div>';
+    html+='<div class="timer-input-box"><div class="timer-input-val" id="ts-val">'+pad(timerS)+'</div><div class="timer-input-lbl">Sec</div><div class="timer-input-adj"><button class="timer-adj-btn" onclick="timerAdj(\'s\',1)">+</button><button class="timer-adj-btn" onclick="timerAdj(\'s\',-1)">−</button></div></div>';
+    html+='</div>';
+    html+='<div class="sw-controls"><button class="sw-btn reset" onclick="timerReset()">Reset</button><button class="sw-btn '+(timerRunning?'stop':'start')+'" onclick="timerToggle()">'+(timerRunning?'Pause':'Start')+'</button></div>';
+  }
+  el.innerHTML=html;
+}
+function pad(n){return String(n).padStart(2,'0');}
+function swToggle(){
+  if(swRunning){swElapsed+=Date.now()-swStart;swRunning=false;clearInterval(swInterval);}
+  else{swStart=Date.now();swRunning=true;swInterval=setInterval(()=>renderClockApp(),50);}
+  renderClockApp();
+}
+function swReset(){clearInterval(swInterval);swRunning=false;swElapsed=0;swLaps=[];renderClockApp();}
+function swLap(){
+  var disp=swElapsed+(Date.now()-swStart);
+  var ms=disp%1000,s=Math.floor(disp/1000)%60,m=Math.floor(disp/60000)%60;
+  swLaps.push(pad(m)+':'+pad(s)+'.'+pad(Math.floor(ms/10)));
+  renderClockApp();
+}
+function timerAdj(unit,dir){
+  if(unit==='h')timerH=Math.max(0,Math.min(23,timerH+dir));
+  else if(unit==='m')timerM=Math.max(0,Math.min(59,timerM+dir));
+  else timerS=Math.max(0,Math.min(59,timerS+dir));
+  timerTotal=(timerH*3600+timerM*60+timerS)*1000;timerRemaining=timerTotal;
+  renderClockApp();
+}
+function timerToggle(){
+  if(timerRunning){clearInterval(timerInterval);timerRunning=false;}
+  else{
+    if(timerRemaining<=0)timerRemaining=timerTotal;
+    timerRunning=true;
+    var end=Date.now()+timerRemaining;
+    timerInterval=setInterval(()=>{
+      timerRemaining=end-Date.now();
+      if(timerRemaining<=0){timerRemaining=0;timerRunning=false;clearInterval(timerInterval);showNotif('Clock','⏰','Timer finished!','');}
+      renderClockApp();
+    },200);
+  }
+  renderClockApp();
+}
+function timerReset(){clearInterval(timerInterval);timerRunning=false;timerRemaining=timerTotal;renderClockApp();}
+
+// ── FILES ─────────────────────────────────────────────────────────
+var files=[
+  {name:'Projects',icon:'📁',type:'folder'},
+  {name:'Film Scripts',icon:'📁',type:'folder'},
+  {name:'Photo Edits',icon:'📁',type:'folder'},
+  {name:'BSU Notes',icon:'📁',type:'folder'},
+  {name:'Resume.pdf',icon:'📄',type:'file'},
+  {name:'Mood Board.png',icon:'🖼',type:'image'},
+  {name:'Shot List.docx',icon:'📝',type:'file'},
+  {name:'Demo Reel.mp4',icon:'🎬',type:'video'},
+];
+function renderFilesApp(){
+  var el=document.getElementById('files-content');if(!el)return;
+  var html='<div class="files-app" style="flex:1;height:100%">'+
+    '<div class="files-toolbar"><span class="files-path">📂 /Users/Ethan</span><button style="background:var(--surf2);border:none;border-radius:8px;padding:6px 12px;color:var(--t2);font-size:12px;cursor:pointer" onclick="renderFilesApp()">↻</button></div>'+
+    '<div class="files-grid">';
+  files.forEach(f=>html+='<div class="file-item"><div class="file-icon">'+f.icon+'</div><div class="file-name">'+f.name+'</div></div>');
+  html+='</div>'+
+    '<div class="file-drop-zone" id="file-drop" ondragover="event.preventDefault();this.classList.add(\'drag-over\')" ondragleave="this.classList.remove(\'drag-over\')" ondrop="handleFileDrop(event)">Drop files here to add them</div>'+
+    '</div>';
+  el.innerHTML=html;
+}
+function handleFileDrop(e){
+  e.preventDefault();
+  document.getElementById('file-drop').classList.remove('drag-over');
+  var dropped=Array.from(e.dataTransfer.files);
+  dropped.forEach(f=>{
+    var icon=f.type.startsWith('image')?'🖼':f.type.startsWith('video')?'🎬':f.type.includes('pdf')?'📄':'📎';
+    files.push({name:f.name,icon,type:'file'});
+  });
+  renderFilesApp();
+  if(dropped.length)showNotif('Files','📁',dropped.length+' file'+(dropped.length>1?'s':'')+' added','');
+}
+
+// ── CONTACTS ─────────────────────────────────────────────────────
+var contacts=[
+  {name:'Angelina',role:'💙 Special',phone:'(208) 555-0101',email:'angelina@email.com',color:'#ff375f',initials:'A'},
+  {name:'Mom',role:'Family',phone:'(208) 555-0102',email:'mom@email.com',color:'#30d158',initials:'M'},
+  {name:'Dad',role:'Family',phone:'(208) 555-0103',email:'dad@email.com',color:'#0a84ff',initials:'D'},
+  {name:'BSU Advisor',role:'Academic',phone:'(208) 555-0104',email:'advisor@boisestate.edu',color:'#ff9500',initials:'BA'},
+  {name:'Creative Partner',role:'Collaborator',phone:'(208) 555-0105',email:'collab@email.com',color:'#bf5af2',initials:'CP'},
+];
+var contactView=null;
+function renderContactsApp(){
+  var el=document.getElementById('contacts-content');if(!el)return;
+  if(contactView!==null){
+    var c=contacts[contactView];
+    el.innerHTML='<div style="display:flex;flex-direction:column;gap:14px;height:100%">'+
+      '<button onclick="contactView=null;renderContactsApp()" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:13px;text-align:left">← Contacts</button>'+
+      '<div class="contact-detail-avatar" style="background:'+c.color+'">'+c.initials+'</div>'+
+      '<div class="contact-detail-name">'+c.name+'</div>'+
+      '<div class="contact-actions">'+
+      '<div class="contact-action-btn"><div class="contact-action-icon">📱</div><div class="contact-action-label">Call</div></div>'+
+      '<div class="contact-action-btn"><div class="contact-action-icon">💬</div><div class="contact-action-label">Text</div></div>'+
+      '<div class="contact-action-btn"><div class="contact-action-icon">📧</div><div class="contact-action-label">Email</div></div>'+
+      '</div>'+
+      '<div class="contact-fields">'+
+      '<div class="contact-field"><span class="contact-field-label">Phone</span><span class="contact-field-val">'+c.phone+'</span></div>'+
+      '<div class="contact-field"><span class="contact-field-label">Email</span><span class="contact-field-val">'+c.email+'</span></div>'+
+      '<div class="contact-field"><span class="contact-field-label">Role</span><span class="contact-field-val" style="color:var(--t2)">'+c.role+'</span></div>'+
+      '</div></div>';
+    return;
+  }
+  var html='<div class="contacts-app" style="flex:1;height:100%">'+
+    '<div class="contacts-search" style="margin-bottom:10px"><input placeholder="Search contacts..." oninput="filterContacts(this.value)"/></div>'+
+    '<div class="contacts-list" id="contacts-list">';
+  contacts.forEach((c,i)=>html+='<div class="contact-row" onclick="contactView='+i+';renderContactsApp()"><div class="contact-avatar" style="background:'+c.color+'">'+c.initials+'</div><div class="contact-info"><div class="contact-name">'+c.name+'</div><div class="contact-detail">'+c.role+'</div></div><span style="color:var(--t3);font-size:16px">›</span></div>');
+  html+='</div></div>';
+  el.innerHTML=html;
+}
+function filterContacts(q){
+  document.querySelectorAll('.contact-row').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});
+}
+
+// ── BROWSER ───────────────────────────────────────────────────────
+function browserGo(url){
+  if(!url)return;
+  if(!url.startsWith('http'))url='https://'+url;
+  document.getElementById('browser-url').value=url;
+  document.getElementById('browser-iframe').src=url;
+}
+
+// ── STOCKS ────────────────────────────────────────────────────────
+var stockData=[
+  {ticker:'AAPL',name:'Apple',price:213.49,change:1.24,pct:0.58},
+  {ticker:'NVDA',name:'NVIDIA',price:118.34,change:-2.18,pct:-1.81},
+  {ticker:'TSLA',name:'Tesla',price:248.71,change:5.30,pct:2.18},
+  {ticker:'MSFT',name:'Microsoft',price:415.32,change:0.87,pct:0.21},
+  {ticker:'META',name:'Meta',price:582.41,change:8.14,pct:1.42},
+  {ticker:'BTC',name:'Bitcoin',price:68420,change:1240,pct:1.85},
+  {ticker:'ETH',name:'Ethereum',price:3248,change:-42,pct:-1.28},
+  {ticker:'AMZN',name:'Amazon',price:198.12,change:2.41,pct:1.23},
+];
+function loadStocks(){
+  // Add small random variance to simulate live prices
+  stockData=stockData.map(s=>{
+    var variance=(Math.random()-0.48)*s.price*0.005;
+    var newPrice=parseFloat((s.price+variance).toFixed(2));
+    var change=parseFloat((newPrice-s.price+s.change).toFixed(2));
+    return {...s,price:newPrice,change,pct:parseFloat((change/newPrice*100).toFixed(2))};
+  });
+  renderStocksApp();
+}
+function renderStocksApp(){
+  var el=document.getElementById('stocks-content');if(!el)return;
+  el.innerHTML='<div class="stocks-last">Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</div>'+
+    '<div class="stock-list">'+
+    stockData.map(s=>'<div class="stock-row">'+
+      '<div class="stock-ticker">'+s.ticker+'</div>'+
+      '<div class="stock-name">'+s.name+'</div>'+
+      '<div style="text-align:right">'+
+      '<div class="stock-price">$'+s.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</div>'+
+      '<div class="stock-change '+(s.change>=0?'up':'down')+'">'+(s.change>=0?'+':'')+s.pct.toFixed(2)+'%</div>'+
+      '</div></div>').join('')+
+    '</div>'+
+    '<div style="text-align:center;margin-top:10px"><button onclick="loadStocks()" style="background:var(--surf2);border:none;border-radius:8px;padding:6px 16px;color:var(--t2);font-size:12px;cursor:pointer">↻ Refresh</button></div>'+
+    '<div class="stocks-disclaimer">Prices are simulated estimates for display only.</div>';
+}
+
+// ── HABITS ────────────────────────────────────────────────────────
+var habits=[];
+try{habits=JSON.parse(localStorage.getItem('eos_habits')||'[]');}catch(e){}
+var defaultHabits=[
+  {name:'Morning Pages',emoji:'✍️',logs:[]},
+  {name:'Exercise',emoji:'💪',logs:[]},
+  {name:'Read',emoji:'📚',logs:[]},
+  {name:'Creative Work',emoji:'🎬',logs:[]},
+];
+if(!habits.length){habits=defaultHabits;localStorage.setItem('eos_habits',JSON.stringify(habits));}
+function renderHabitsApp(){
+  var el=document.getElementById('habits-content');if(!el)return;
+  var today=new Date().toLocaleDateString('en-CA');
+  var last7=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);last7.push(d.toLocaleDateString('en-CA'));}
+  var html='<div class="habits-app" style="flex:1;height:100%">'+
+    '<div class="habit-add-row"><input id="habit-input" placeholder="New habit..." onkeydown="if(event.key===\'Enter\')addHabit()"/><button onclick="addHabit()">Add</button></div>'+
+    '<div class="habit-list">';
+  habits.forEach((h,hi)=>{
+    var streak=0;
+    var d=new Date();
+    while(h.logs.includes(d.toLocaleDateString('en-CA'))){streak++;d.setDate(d.getDate()-1);}
+    html+='<div class="habit-row">'+
+      '<div class="habit-top"><span class="habit-emoji">'+h.emoji+'</span><span class="habit-name">'+h.name+'</span>'+
+      (streak>0?'<span class="habit-streak">'+streak+'🔥</span>':'')+
+      '<button class="habit-del" onclick="delHabit('+hi+')">×</button></div>'+
+      '<div class="habit-dots">';
+    last7.forEach(date=>{
+      var done=h.logs.includes(date);
+      var isToday=date===today;
+      var dayLabel=new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'}).slice(0,1);
+      html+='<div class="habit-dot'+(done?' done':'')+(isToday?' today':'')+'" onclick="toggleHabit('+hi+',\''+date+'\')">'+(!done?dayLabel:'✓')+'</div>';
+    });
+    html+='</div></div>';
+  });
+  html+='</div></div>';
+  el.innerHTML=html;
+}
+function addHabit(){
+  var inp=document.getElementById('habit-input');
+  var v=inp?inp.value.trim():'';if(!v)return;
+  var emojis=['⭐','🎯','💡','🏃','📖','🎨','🌱','💎'];
+  habits.push({name:v,emoji:emojis[habits.length%emojis.length],logs:[]});
+  inp.value='';localStorage.setItem('eos_habits',JSON.stringify(habits));renderHabitsApp();
+}
+function delHabit(i){habits.splice(i,1);localStorage.setItem('eos_habits',JSON.stringify(habits));renderHabitsApp();}
+function toggleHabit(hi,date){
+  var idx=habits[hi].logs.indexOf(date);
+  if(idx>-1)habits[hi].logs.splice(idx,1);else habits[hi].logs.push(date);
+  localStorage.setItem('eos_habits',JSON.stringify(habits));renderHabitsApp();
+}
+
+// ── AI ASSISTANT ─────────────────────────────────────────────────
+var aiMessages=[{role:'assistant',content:'Hey Ethan! I\'m Nova, your personal AI assistant built right into EthanOS. I know about your schedule, habits, and goals. Ask me anything — what do you need?'}];
+function renderAiMessages(){
+  var el=document.getElementById('ai-messages');if(!el)return;
+  el.innerHTML=aiMessages.map(m=>
+    '<div class="ai-msg '+m.role+'">'+
+    (m.role==='assistant'?'<div class="ai-avatar">✨</div>':'')+
+    '<div class="ai-bubble">'+m.content+'</div>'+
+    '</div>'
+  ).join('');
+  el.scrollTop=el.scrollHeight;
+}
+async function aiSend(){
+  var inp=document.getElementById('ai-input');
+  var msg=inp?inp.value.trim():'';if(!msg)return;
+  inp.value='';
+  aiMessages.push({role:'user',content:msg});
+  renderAiMessages();
+  // Show typing indicator
+  var el=document.getElementById('ai-messages');
+  var typing=document.createElement('div');
+  typing.className='ai-msg assistant';
+  typing.innerHTML='<div class="ai-avatar">✨</div><div class="ai-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>';
+  if(el){el.appendChild(typing);el.scrollTop=el.scrollHeight;}
+  try{
+    var context='You are Nova, a helpful AI assistant built into EthanOS, a personal operating system for Ethan Spade, a 19-year-old filmmaker and BSU Innovation & Design student in Nampa, Idaho. He is the first in his family to attend college. Keep responses concise, warm, and actionable. Current stats: '+todos.filter(t=>!t.done).length+' open tasks, '+mirrorData.answers.length+' mirror entries, '+habits.length+' habits tracked.';
+    var resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':'','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,system:context,messages:aiMessages.filter(m=>m.role!=='system')})
+    });
+    var data=await resp.json();
+    if(typing.parentNode)typing.remove();
+    var reply=data.content?.[0]?.text||'I had trouble connecting. Try again in a moment.';
+    aiMessages.push({role:'assistant',content:reply});
+  }catch(e){
+    if(typing.parentNode)typing.remove();
+    // Fallback smart responses
+    var lower=msg.toLowerCase();
+    var reply='';
+    if(lower.includes('task')||lower.includes('todo')){reply='You have '+todos.filter(t=>!t.done).length+' open tasks right now. Want me to help you prioritize them?';}
+    else if(lower.includes('weather')){reply=wxData?'It\'s '+Math.round(wxData.current.temperature_2m)+'°F in Nampa right now — '+(WX_CODES[wxData.current.weathercode]||'clear skies')+'.'  :'Let me check the weather — try refreshing the Weather app first.';}
+    else if(lower.includes('habit')){reply='You\'re tracking '+habits.length+' habits. Consistency is everything — even 1% better each day compounds into something massive.';}
+    else if(lower.includes('film')||lower.includes('camera')||lower.includes('shoot')){reply='Your creative eye is your biggest asset, Ethan. What are you working on? A shot list, script idea, or gear question — I\'m here.';}
+    else if(lower.includes('bsu')||lower.includes('school')||lower.includes('class')){reply='Being the first in your family to do this — that\'s not a small thing. What do you need help with for BSU?';}
+    else if(lower.includes('angelina')){reply='She sounds amazing. The necklace, the castle in Colorado — you clearly care about her. What\'s on your mind?';}
+    else{reply='I\'m here and listening. Tell me more — what do you actually need right now?';}
+    aiMessages.push({role:'assistant',content:reply});
+  }
+  renderAiMessages();
+}
+
+// ── FORECAST ──────────────────────────────────────────────────────
+var FORECAST_URL='https://api.open-meteo.com/v1/forecast?latitude=43.6099&longitude=-116.5597&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_probability_max&hourly=temperature_2m,weathercode&current=temperature_2m,weathercode&temperature_unit=fahrenheit&timezone=America%2FBoise&forecast_days=7';
+var WX_ICONS={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',51:'🌦',61:'🌧',63:'🌧',65:'🌧',71:'❄️',73:'❄️',75:'❄️',80:'🌦',95:'⛈'};
+async function loadForecast(){
+  var el=document.getElementById('forecast-content');if(!el)return;
+  el.innerHTML='<div style="color:var(--t3);font-size:13px;text-align:center;padding:40px">Loading forecast...</div>';
+  try{
+    var d=await fetch(FORECAST_URL).then(r=>r.json());
+    var cur=d.current;var daily=d.daily;var hourly=d.hourly;
+    var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    var icon=WX_ICONS[cur.weathercode]||'🌤';
+    var html='<div class="forecast-hero">'+
+      '<div style="font-size:40px">'+icon+'</div>'+
+      '<div class="forecast-big">'+Math.round(cur.temperature_2m)+'°</div>'+
+      '<div class="forecast-desc">'+(WX_CODES[cur.weathercode]||'Clear')+' · Nampa, ID</div>'+
+      '</div>';
+    // Hourly next 12
+    html+='<div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Hourly</div>';
+    html+='<div class="forecast-hourly">';
+    var now=new Date().getHours();
+    var hourStart=hourly.time.findIndex(t=>new Date(t).getHours()>=now);
+    if(hourStart<0)hourStart=0;
+    for(var i=hourStart;i<Math.min(hourStart+12,hourly.time.length);i++){
+      var h=new Date(hourly.time[i]).getHours();
+      var ampm=h>=12?'PM':'AM';var h12=h%12||12;
+      html+='<div class="forecast-hour"><div class="forecast-hour-time">'+h12+ampm+'</div><div class="forecast-hour-icon">'+(WX_ICONS[hourly.weathercode[i]]||'🌤')+'</div><div class="forecast-hour-temp">'+Math.round(hourly.temperature_2m[i])+'°</div></div>';
+    }
+    html+='</div>';
+    // 7-day
+    html+='<div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px">7-Day Forecast</div>';
+    html+='<div class="forecast-7day">';
+    for(var i=0;i<7;i++){
+      var date=new Date(daily.time[i]+'T12:00:00');
+      var dayName=i===0?'Today':days[date.getDay()];
+      html+='<div class="forecast-day">'+
+        '<div class="forecast-day-name">'+dayName+'</div>'+
+        '<div class="forecast-day-icon">'+(WX_ICONS[daily.weathercode[i]]||'🌤')+'</div>'+
+        '<div class="forecast-day-range"><span class="forecast-day-hi">'+Math.round(daily.temperature_2m_max[i])+'°</span> <span class="forecast-day-lo">'+Math.round(daily.temperature_2m_min[i])+'°</span></div>'+
+        '</div>';
+    }
+    html+='</div>';
+    el.innerHTML=html;
+  }catch(e){
+    el.innerHTML='<div style="color:var(--t3);font-size:13px;text-align:center;padding:40px">Could not load forecast.</div>';
+  }
+}
+
+// ── INIT NEW APPS ─────────────────────────────────────────────────
+
+function showNotif(app,icon,title,body){
+  var stack=document.getElementById('notif-stack');
+  var el=document.createElement('div');
+  el.className='notif';
+  el.innerHTML='<div class="notif-header"><span class="notif-icon">'+icon+'</span><span class="notif-app">'+app+'</span><span class="notif-time">now</span></div>'+
+    '<div class="notif-title">'+title+'</div>'+
+    (body?'<div class="notif-body">'+body+'</div>':'');
+  stack.appendChild(el);
+  el.addEventListener('click',function(){el.remove();});
+  setTimeout(function(){el.style.transition='opacity 0.4s';el.style.opacity='0';setTimeout(function(){el.remove();},400);},5000);
+}
+</script>
+</body>
+</html>
